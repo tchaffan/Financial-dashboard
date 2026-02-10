@@ -7,6 +7,11 @@ import { RealTimePriceStream } from "@/components/market-intelligence/RealTimePr
 import { EconomicCalendar } from "@/components/market-intelligence/EconomicCalendar";
 import { SentimentAnalysis } from "@/components/market-intelligence/SentimentAnalysis";
 
+// Import Technical Analysis components
+import { MultiTimeframeOverlays } from "@/components/technical-analysis/MultiTimeframeOverlays";
+import { CustomIndicatorsBuilder } from "@/components/technical-analysis/CustomIndicatorsBuilder";
+import { DrawingToolsToolbar } from "@/components/technical-analysis/DrawingToolsToolbar";
+
 // Types for our data
 interface CryptoData {
   id: string;
@@ -1779,7 +1784,7 @@ export default function CryptoDashboard() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [watchlist, setWatchlist] = useState<Watchlist>(DEFAULT_WATCHLIST);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "portfolio">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "technicalAnalysis" | "portfolio">("dashboard");
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -1884,6 +1889,19 @@ export default function CryptoDashboard() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
                 Portfolio
+              </button>
+              <button
+                onClick={() => setActiveTab("technicalAnalysis")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                  activeTab === "technicalAnalysis"
+                    ? "bg-[#3b82f6] text-white"
+                    : "text-[#6b7280] hover:text-white"
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                </svg>
+                Technical Analysis
               </button>
             </div>
 
@@ -2005,6 +2023,64 @@ export default function CryptoDashboard() {
                 <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Upcoming Events</h4>
                 <p className="text-xl font-bold text-white">9</p>
                 <p className="text-[#f59e0b] text-sm">3 high impact events</p>
+              </div>
+            </div>
+          </>
+        ) : activeTab === "technicalAnalysis" ? (
+          <>
+            {/* Technical Analysis Tab Content */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-white mb-2">Technical Analysis</h2>
+              <p className="text-[#6b7280]">Advanced charting tools, multi-timeframe analysis, and custom indicators</p>
+            </div>
+
+            {/* TradingView Chart with Drawing Tools */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+              <div className="lg:col-span-3">
+                <div className="glass-card rounded-xl p-1 overflow-hidden">
+                  <div className="flex items-center justify-between p-3 border-b border-[#2a2a3a]">
+                    <h3 className="text-white font-semibold flex items-center gap-2">
+                      <svg className="w-5 h-5 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                      </svg>
+                      TradingView Chart
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-[#6b7280] bg-[#12121a] px-2 py-1 rounded">
+                        {selectedSymbol}
+                      </span>
+                    </div>
+                  </div>
+                  <div id="tradingview_chart_ta" className="h-[500px]" />
+                </div>
+              </div>
+              <div className="lg:col-span-1">
+                <DrawingToolsToolbar symbol={selectedSymbol} />
+              </div>
+            </div>
+
+            {/* Multi-Timeframe Analysis & Custom Indicators */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <MultiTimeframeOverlays symbol={selectedSymbol} />
+              <CustomIndicatorsBuilder symbol={selectedSymbol} />
+            </div>
+
+            {/* Additional Technical Analysis Tools */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="glass-card rounded-xl p-5 card-lift">
+                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Active Overlays</h4>
+                <p className="text-2xl font-bold text-white">4</p>
+                <p className="text-[#10b981] text-sm">EMA 9, 21, 50, 200</p>
+              </div>
+              <div className="glass-card rounded-xl p-5 card-lift">
+                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Divergences Found</h4>
+                <p className="text-2xl font-bold text-white">3</p>
+                <p className="text-[#f59e0b] text-sm">2 bullish, 1 bearish</p>
+              </div>
+              <div className="glass-card rounded-xl p-5 card-lift">
+                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Custom Indicators</h4>
+                <p className="text-2xl font-bold text-white">2</p>
+                <p className="text-[#8b5cf6] text-sm">MA Cross, RSI Divergence</p>
               </div>
             </div>
           </>
