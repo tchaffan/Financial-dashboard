@@ -34,6 +34,18 @@ interface TechnicalIndicator {
   timeframe: "1D" | "1W" | "1M";
 }
 
+interface WatchlistItem {
+  symbol: string;
+  name: string;
+  exchange: string;
+}
+
+interface Watchlist {
+  id: string;
+  name: string;
+  items: WatchlistItem[];
+}
+
 // Popular crypto tokens for selection
 const POPULAR_TOKENS = [
   { symbol: "BTC", name: "Bitcoin" },
@@ -47,6 +59,92 @@ const POPULAR_TOKENS = [
   { symbol: "DOT", name: "Polkadot" },
   { symbol: "MATIC", name: "Polygon" },
 ];
+
+// Default watchlist based on the TradingView watchlist provided
+const DEFAULT_WATCHLIST: Watchlist = {
+  id: "89868435",
+  name: "Stocks",
+  items: [
+    { symbol: "MP", name: "MP Materials", exchange: "NYSE" },
+    { symbol: "NVTS", name: "Navitas Semiconductor", exchange: "NASDAQ" },
+    { symbol: "UEC", name: "Uranium Energy", exchange: "AMEX" },
+    { symbol: "BABA", name: "Alibaba Group", exchange: "NYSE" },
+    { symbol: "AEHR", name: "Aehr Test Systems", exchange: "NASDAQ" },
+    { symbol: "SYM", name: "Symbotic", exchange: "NASDAQ" },
+    { symbol: "GOOGL", name: "Alphabet Inc.", exchange: "NASDAQ" },
+    { symbol: "UPST", name: "Upstart Holdings", exchange: "NASDAQ" },
+    { symbol: "MRVL", name: "Marvell Technology", exchange: "NASDAQ" },
+    { symbol: "BULL", name: "Bullfrog AI", exchange: "NASDAQ" },
+    { symbol: "RCAT", name: "Red Cat Holdings", exchange: "NASDAQ" },
+    { symbol: "NBIS", name: "NioCorp Developments", exchange: "NASDAQ" },
+    { symbol: "NTLA", name: "Intellia Therapeutics", exchange: "NASDAQ" },
+    { symbol: "CRSP", name: "CRISPR Therapeutics", exchange: "NASDAQ" },
+    { symbol: "LLY", name: "Eli Lilly", exchange: "NYSE" },
+    { symbol: "NVO", name: "Novo Nordisk", exchange: "NYSE" },
+    { symbol: "LFMD", name: "LifeMD", exchange: "NASDAQ" },
+    { symbol: "TDOC", name: "Teladoc Health", exchange: "NYSE" },
+    { symbol: "RXRX", name: "Recursion Pharmaceuticals", exchange: "NASDAQ" },
+    { symbol: "MSTR", name: "MicroStrategy", exchange: "NASDAQ" },
+    { symbol: "UPXI", name: "Upexi", exchange: "NASDAQ" },
+    { symbol: "SBET", name: "SharpLink Gaming", exchange: "NASDAQ" },
+    { symbol: "BTCS", name: "BTCS Inc.", exchange: "NASDAQ" },
+    { symbol: "BTCT", name: "BTC Digital", exchange: "NASDAQ" },
+    { symbol: "DFDV", name: "Foundry Digital", exchange: "NASDAQ" },
+    { symbol: "BMNR", name: "Brenmiller Energy", exchange: "AMEX" },
+    { symbol: "NAKA", name: "Nakamoto Games", exchange: "NASDAQ" },
+    { symbol: "CMG", name: "Chipotle Mexican Grill", exchange: "NYSE" },
+    { symbol: "VRTX", name: "Vertex Pharmaceuticals", exchange: "NASDAQ" },
+    { symbol: "GCT", name: "GigaCloud Technology", exchange: "NASDAQ" },
+    { symbol: "TXRH", name: "Texas Roadhouse", exchange: "NASDAQ" },
+    { symbol: "REPX", name: "Riley Exploration", exchange: "AMEX" },
+    { symbol: "HIMS", name: "Hims & Hers Health", exchange: "NYSE" },
+    { symbol: "ALAB", name: "Astera Labs", exchange: "NASDAQ" },
+    { symbol: "ISRG", name: "Intuitive Surgical", exchange: "NASDAQ" },
+    { symbol: "ACMR", name: "ACM Research", exchange: "NASDAQ" },
+    { symbol: "LMND", name: "Lemonade", exchange: "NYSE" },
+    { symbol: "HUT", name: "Hut 8 Mining", exchange: "NASDAQ" },
+    { symbol: "SOFI", name: "SoFi Technologies", exchange: "NASDAQ" },
+    { symbol: "BBAI", name: "BigBear.ai", exchange: "NYSE" },
+    { symbol: "ANET", name: "Arista Networks", exchange: "NYSE" },
+    { symbol: "HOOD", name: "Robinhood Markets", exchange: "NASDAQ" },
+    { symbol: "RDNT", name: "Radnet", exchange: "NASDAQ" },
+    { symbol: "PANW", name: "Palo Alto Networks", exchange: "NASDAQ" },
+    { symbol: "AMZN", name: "Amazon.com", exchange: "NASDAQ" },
+    { symbol: "IDXX", name: "IDEXX Laboratories", exchange: "NASDAQ" },
+    { symbol: "COIN", name: "Coinbase Global", exchange: "NASDAQ" },
+    { symbol: "MSFT", name: "Microsoft", exchange: "NASDAQ" },
+    { symbol: "AAPL", name: "Apple Inc.", exchange: "NASDAQ" },
+    { symbol: "NXPI", name: "NXP Semiconductors", exchange: "NASDAQ" },
+    { symbol: "AMGN", name: "Amgen Inc.", exchange: "NASDAQ" },
+    { symbol: "TSM", name: "Taiwan Semiconductor", exchange: "NYSE" },
+    { symbol: "NVDA", name: "NVIDIA Corporation", exchange: "NASDAQ" },
+    { symbol: "MU", name: "Micron Technology", exchange: "NASDAQ" },
+    { symbol: "META", name: "Meta Platforms", exchange: "NASDAQ" },
+    { symbol: "NFLX", name: "Netflix", exchange: "NASDAQ" },
+    { symbol: "PLTR", name: "Palantir Technologies", exchange: "NASDAQ" },
+    { symbol: "IREN", name: "Iris Energy", exchange: "NASDAQ" },
+    { symbol: "WULF", name: "TeraWulf", exchange: "NASDAQ" },
+    { symbol: "APP", name: "AppLovin", exchange: "NASDAQ" },
+    { symbol: "CRWD", name: "CrowdStrike", exchange: "NASDAQ" },
+    { symbol: "AVGO", name: "Broadcom Inc.", exchange: "NASDAQ" },
+    { symbol: "HIVE", name: "HIVE Blockchain", exchange: "NASDAQ" },
+    { symbol: "CIFR", name: "Cipher Mining", exchange: "NASDAQ" },
+    { symbol: "BITF", name: "Bitfarms", exchange: "NASDAQ" },
+    { symbol: "CRWV", name: "CoreWeave", exchange: "NASDAQ" },
+    { symbol: "AMAT", name: "Applied Materials", exchange: "NASDAQ" },
+    { symbol: "VRT", name: "Vertiv Holdings", exchange: "NYSE" },
+    { symbol: "MELI", name: "MercadoLibre", exchange: "NASDAQ" },
+    { symbol: "UNH", name: "UnitedHealth Group", exchange: "NYSE" },
+    { symbol: "QCOM", name: "Qualcomm", exchange: "NASDAQ" },
+    { symbol: "TEM", name: "Tempus AI", exchange: "NASDAQ" },
+    { symbol: "ZM", name: "Zoom Video", exchange: "NASDAQ" },
+    { symbol: "SOUN", name: "SoundHound AI", exchange: "NASDAQ" },
+    { symbol: "RIVN", name: "Rivian Automotive", exchange: "NASDAQ" },
+    { symbol: "TSLA", name: "Tesla Inc.", exchange: "NASDAQ" },
+    { symbol: "DJT", name: "Trump Media & Technology", exchange: "NASDAQ" },
+    { symbol: "DOCN", name: "DigitalOcean", exchange: "NYSE" },
+  ],
+};
 
 // Mock data for demonstration
 const mockCryptoData: Record<string, CryptoData> = {
@@ -291,6 +389,137 @@ function TokenSelector({ selectedToken, onSelect }: { selectedToken: string; onS
         ))}
       </select>
     </div>
+  );
+}
+
+function WatchlistSidebar({ 
+  watchlist, 
+  selectedSymbol, 
+  onSelectSymbol,
+  isOpen,
+  onToggle
+}: { 
+  watchlist: Watchlist; 
+  selectedSymbol: string; 
+  onSelectSymbol: (symbol: string) => void;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const [searchQuery, setSearchQuery] = useState("");
+  
+  const filteredItems = watchlist.items.filter(item => 
+    item.symbol.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <>
+      {/* Toggle Button */}
+      <button
+        onClick={onToggle}
+        className="fixed left-0 top-1/2 -translate-y-1/2 z-40 glass-card p-3 rounded-r-xl hover:bg-[#1f1f2e] transition-smooth border-l-0"
+        title={isOpen ? "Close Watchlist" : "Open Watchlist"}
+      >
+        <svg 
+          className={`w-5 h-5 text-[#3b82f6] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+          fill="none" 
+          stroke="currentColor" 
+          viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+
+      {/* Sidebar */}
+      <div 
+        className={`fixed left-0 top-0 h-full z-30 glass-card border-r border-[#2a2a3a] transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        style={{ width: '320px' }}
+      >
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="p-4 border-b border-[#2a2a3a]">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <svg className="w-5 h-5 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                {watchlist.name}
+              </h2>
+              <span className="text-xs text-[#6b7280] bg-[#1f1f2e] px-2 py-1 rounded-full">
+                {watchlist.items.length} items
+              </span>
+            </div>
+            
+            {/* Search */}
+            <div className="relative">
+              <svg 
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6b7280]" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search symbols..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder-[#6b7280] focus:outline-none focus:border-[#3b82f6] transition-smooth"
+              />
+            </div>
+          </div>
+
+          {/* Watchlist Items */}
+          <div className="flex-1 overflow-y-auto scrollbar-thin">
+            {filteredItems.map((item) => (
+              <button
+                key={item.symbol}
+                onClick={() => onSelectSymbol(item.symbol)}
+                className={`w-full text-left p-3 border-b border-[#2a2a3a] transition-smooth hover:bg-[#1f1f2e] ${
+                  selectedSymbol === item.symbol ? 'bg-[#3b82f6]/10 border-l-4 border-l-[#3b82f6]' : 'border-l-4 border-l-transparent'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-white">{item.symbol}</p>
+                    <p className="text-xs text-[#6b7280] truncate max-w-[180px]">{item.name}</p>
+                  </div>
+                  <span className="text-xs text-[#4b5563] bg-[#12121a] px-2 py-1 rounded">
+                    {item.exchange}
+                  </span>
+                </div>
+              </button>
+            ))}
+            {filteredItems.length === 0 && (
+              <div className="p-8 text-center text-[#6b7280]">
+                <svg className="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p className="text-sm">No symbols found</p>
+              </div>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="p-4 border-t border-[#2a2a3a] bg-[#12121a]/50">
+            <p className="text-xs text-[#4b5563] text-center">
+              TradingView Watchlist
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Overlay for mobile */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
+          onClick={onToggle}
+        />
+      )}
+    </>
   );
 }
 
@@ -580,6 +809,8 @@ function FearGreedIndex() {
 export default function CryptoDashboard() {
   const [selectedToken, setSelectedToken] = useState("BTC");
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedWatchlistSymbol, setSelectedWatchlistSymbol] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -588,8 +819,23 @@ export default function CryptoDashboard() {
 
   const cryptoData = mockCryptoData[selectedToken];
 
+  // Handle watchlist symbol selection
+  const handleWatchlistSelect = (symbol: string) => {
+    setSelectedWatchlistSymbol(symbol);
+    // For now, just log it - in a real app, this would update the chart
+    console.log(`Selected from watchlist: ${symbol}`);
+  };
+
   return (
     <main className="min-h-screen bg-[#0a0a0f] text-white bg-grid">
+      {/* Watchlist Sidebar */}
+      <WatchlistSidebar
+        watchlist={DEFAULT_WATCHLIST}
+        selectedSymbol={selectedWatchlistSymbol || ""}
+        onSelectSymbol={handleWatchlistSelect}
+        isOpen={sidebarOpen}
+        onToggle={() => setSidebarOpen(!sidebarOpen)}
+      />
       {/* Header */}
       <header className="glass-card sticky top-0 z-50 border-b border-[#2a2a3a]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -614,6 +860,7 @@ export default function CryptoDashboard() {
       </header>
 
       {/* Main Content */}
+      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-[320px]' : ''}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Price Info */}
         <div className="mb-6">
@@ -670,9 +917,10 @@ export default function CryptoDashboard() {
           </div>
         </div>
       </div>
+      </div>
 
       {/* Footer */}
-      <footer className="glass-card border-t border-[#2a2a3a] mt-12">
+      <footer className={`glass-card border-t border-[#2a2a3a] mt-12 transition-all duration-300 ${sidebarOpen ? 'lg:ml-[320px]' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-[#6b7280] text-sm">
