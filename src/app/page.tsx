@@ -278,11 +278,11 @@ const formatTimeAgo = (timestamp: string): string => {
 function TokenSelector({ selectedToken, onSelect }: { selectedToken: string; onSelect: (token: string) => void }) {
   return (
     <div className="flex items-center gap-3">
-      <label className="text-gray-400 text-sm font-medium">Select Token:</label>
+      <label className="text-[#6b7280] text-sm font-medium">Select Token:</label>
       <select
         value={selectedToken}
         onChange={(e) => onSelect(e.target.value)}
-        className="bg-neutral-800 border border-neutral-700 text-white rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+        className="glass-card text-white rounded-lg px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#3b82f6] cursor-pointer hover:border-[#3b82f6]/30 transition-smooth min-w-[160px]"
       >
         {POPULAR_TOKENS.map((token) => (
           <option key={token.symbol} value={token.symbol}>
@@ -311,7 +311,7 @@ function TradingViewChart({ symbol }: { symbol: string }) {
         theme: "dark",
         style: "1",
         locale: "en",
-        toolbar_bg: "#1a1a1a",
+        toolbar_bg: "#12121a",
         enable_publishing: false,
         hide_side_toolbar: false,
         allow_symbol_change: true,
@@ -331,8 +331,8 @@ function TradingViewChart({ symbol }: { symbol: string }) {
   }, [symbol]);
 
   return (
-    <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-      <div id="tradingview_chart" className="h-[500px]" />
+    <div className="glass-card rounded-xl p-1 overflow-hidden">
+      <div id="tradingview_chart" className="h-[500px] rounded-lg" />
     </div>
   );
 }
@@ -340,27 +340,27 @@ function TradingViewChart({ symbol }: { symbol: string }) {
 function PriceInfo({ data }: { data: CryptoData }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-        <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">Current Price</p>
+      <div className="glass-card rounded-xl p-5 card-lift">
+        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Current Price</p>
         <p className="text-2xl font-bold text-white">{formatPrice(data.price)}</p>
-        <p className={`text-sm mt-1 ${data.priceChange24h >= 0 ? "text-green-400" : "text-red-400"}`}>
+        <p className={`text-sm mt-1 ${data.priceChange24h >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
           {data.priceChange24h >= 0 ? "+" : ""}{data.priceChange24h.toFixed(2)}% (24h)
         </p>
       </div>
-      <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-        <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">Market Cap</p>
+      <div className="glass-card rounded-xl p-5 card-lift">
+        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Market Cap</p>
         <p className="text-2xl font-bold text-white">{formatCurrency(data.marketCap)}</p>
-        <p className="text-sm text-gray-500 mt-1">Rank #{data.id === "bitcoin" ? 1 : data.id === "ethereum" ? 2 : "10+"}</p>
+        <p className="text-sm text-[#4b5563] mt-1">Rank #{data.id === "bitcoin" ? 1 : data.id === "ethereum" ? 2 : "10+"}</p>
       </div>
-      <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-        <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">24h Volume</p>
+      <div className="glass-card rounded-xl p-5 card-lift">
+        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">24h Volume</p>
         <p className="text-2xl font-bold text-white">{formatCurrency(data.volume24h)}</p>
-        <p className="text-sm text-gray-500 mt-1">Vol/MCap: {((data.volume24h / data.marketCap) * 100).toFixed(2)}%</p>
+        <p className="text-sm text-[#4b5563] mt-1">Vol/MCap: {((data.volume24h / data.marketCap) * 100).toFixed(2)}%</p>
       </div>
-      <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-        <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">Circulating Supply</p>
+      <div className="glass-card rounded-xl p-5 card-lift">
+        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Circulating Supply</p>
         <p className="text-2xl font-bold text-white">{formatNumber(data.circulatingSupply)} {data.symbol}</p>
-        <p className="text-sm text-gray-500 mt-1">Max Supply: {data.symbol === "BTC" ? "21M" : "∞"}</p>
+        <p className="text-sm text-[#4b5563] mt-1">Max Supply: {data.symbol === "BTC" ? "21M" : "∞"}</p>
       </div>
     </div>
   );
@@ -372,27 +372,27 @@ function ATHInfo({ data }: { data: CryptoData }) {
 
   return (
     <div className="grid grid-cols-2 gap-4">
-      <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
+      <div className="glass-card rounded-xl p-5 card-lift">
         <div className="flex justify-between items-start">
           <div>
-            <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">All-Time High</p>
+            <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">All-Time High</p>
             <p className="text-xl font-bold text-white">{formatPrice(data.allTimeHigh)}</p>
           </div>
-          <span className="text-red-400 text-sm font-medium">{distanceFromATH.toFixed(2)}%</span>
+          <span className="text-[#ef4444] text-sm font-medium">{distanceFromATH.toFixed(2)}%</span>
         </div>
-        <div className="mt-2 h-2 bg-neutral-700 rounded-full overflow-hidden">
+        <div className="mt-2 h-2 bg-[#1f1f2e] rounded-full overflow-hidden">
           <div className="h-full bg-gradient-to-r from-red-500 to-red-400" style={{ width: `${100 + distanceFromATH}%` }} />
         </div>
       </div>
-      <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
+      <div className="glass-card rounded-xl p-5 card-lift">
         <div className="flex justify-between items-start">
           <div>
-            <p className="text-gray-400 text-xs uppercase tracking-wider mb-1">All-Time Low</p>
+            <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">All-Time Low</p>
             <p className="text-xl font-bold text-white">{formatPrice(data.allTimeLow)}</p>
           </div>
-          <span className="text-green-400 text-sm font-medium">+{distanceFromATL.toFixed(0)}%</span>
+          <span className="text-[#10b981] text-sm font-medium">+{distanceFromATL.toFixed(0)}%</span>
         </div>
-        <div className="mt-2 h-2 bg-neutral-700 rounded-full overflow-hidden">
+        <div className="mt-2 h-2 bg-[#1f1f2e] rounded-full overflow-hidden">
           <div className="h-full bg-gradient-to-r from-green-500 to-green-400" style={{ width: "100%" }} />
         </div>
       </div>
@@ -402,7 +402,7 @@ function ATHInfo({ data }: { data: CryptoData }) {
 
 function WhaleAlerts({ alerts }: { alerts: WhaleAlert[] }) {
   return (
-    <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
+    <div className="glass-card rounded-xl p-5 card-lift">
       <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
         <span className="text-2xl">🐋</span>
         Whale Movements
@@ -411,27 +411,27 @@ function WhaleAlerts({ alerts }: { alerts: WhaleAlert[] }) {
         {alerts.map((alert) => (
           <div
             key={alert.id}
-            className="bg-neutral-900 rounded-lg p-3 border border-neutral-700 hover:border-neutral-600 transition-colors"
+            className="bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a] hover:border-[#3b82f6]/30 transition-smooth hover:border-neutral-600 transition-colors"
           >
             <div className="flex justify-between items-start mb-2">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-white">{alert.token}</span>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  alert.transactionType === "buy" ? "bg-green-500/20 text-green-400" :
-                  alert.transactionType === "sell" ? "bg-red-500/20 text-red-400" :
-                  "bg-blue-500/20 text-blue-400"
+                  alert.transactionType === "buy" ? "bg-green-500/20 text-[#10b981]" :
+                  alert.transactionType === "sell" ? "bg-red-500/20 text-[#ef4444]" :
+                  "bg-blue-500/20 text-[#3b82f6]"
                 }`}>
                   {alert.transactionType.toUpperCase()}
                 </span>
               </div>
-              <span className="text-gray-500 text-xs">{formatTimeAgo(alert.timestamp)}</span>
+              <span className="text-[#4b5563] text-xs">{formatTimeAgo(alert.timestamp)}</span>
             </div>
             <div className="flex justify-between items-center">
               <div>
                 <p className="text-white font-medium">{formatNumber(alert.amount)} {alert.token}</p>
-                <p className="text-gray-400 text-sm">{formatCurrency(alert.amountUsd)}</p>
+                <p className="text-[#6b7280] text-sm">{formatCurrency(alert.amountUsd)}</p>
               </div>
-              <div className="text-right text-xs text-gray-500">
+              <div className="text-right text-xs text-[#4b5563]">
                 <p>From: {alert.from}</p>
                 <p>To: {alert.to}</p>
               </div>
@@ -447,7 +447,7 @@ function TechnicalAnalysis({ indicators }: { indicators: TechnicalIndicator[] })
   const timeframes = ["1D", "1W", "1M"] as const;
 
   return (
-    <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
+    <div className="glass-card rounded-xl p-5 card-lift">
       <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
         <span className="text-2xl">📊</span>
         Technical Analysis
@@ -455,21 +455,21 @@ function TechnicalAnalysis({ indicators }: { indicators: TechnicalIndicator[] })
       <div className="space-y-6">
         {timeframes.map((timeframe) => (
           <div key={timeframe}>
-            <h4 className="text-sm font-medium text-gray-400 mb-3 uppercase tracking-wider">{timeframe} Timeframe</h4>
+            <h4 className="text-sm font-medium text-[#6b7280] mb-3 uppercase tracking-wider">{timeframe} Timeframe</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {indicators
                 .filter((ind) => ind.timeframe === timeframe)
                 .map((indicator, idx) => (
                   <div
                     key={idx}
-                    className="bg-neutral-900 rounded-lg p-3 border border-neutral-700"
+                    className="bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a] hover:border-[#3b82f6]/30 transition-smooth"
                   >
                     <div className="flex justify-between items-center mb-1">
-                      <span className="text-gray-400 text-sm">{indicator.name}</span>
+                      <span className="text-[#6b7280] text-sm">{indicator.name}</span>
                       <span className={`text-xs px-2 py-0.5 rounded-full ${
-                        indicator.signal === "bullish" ? "bg-green-500/20 text-green-400" :
-                        indicator.signal === "bearish" ? "bg-red-500/20 text-red-400" :
-                        "bg-yellow-500/20 text-yellow-400"
+                        indicator.signal === "bullish" ? "bg-green-500/20 text-[#10b981]" :
+                        indicator.signal === "bearish" ? "bg-red-500/20 text-[#ef4444]" :
+                        "bg-yellow-500/20 text-[#f59e0b]"
                       }`}>
                         {indicator.signal}
                       </span>
@@ -482,14 +482,14 @@ function TechnicalAnalysis({ indicators }: { indicators: TechnicalIndicator[] })
         ))}
       </div>
       <div className="mt-6 p-4 bg-neutral-900 rounded-lg border border-neutral-700">
-        <h4 className="text-sm font-medium text-gray-400 mb-2">Overall Sentiment</h4>
+        <h4 className="text-sm font-medium text-[#6b7280] mb-2">Overall Sentiment</h4>
         <div className="flex items-center gap-4">
-          <div className="flex-1 h-3 bg-neutral-700 rounded-full overflow-hidden">
+          <div className="flex-1 h-3 bg-[#1f1f2e] rounded-full overflow-hidden">
             <div className="h-full bg-gradient-to-r from-red-500 via-yellow-500 to-green-500" />
           </div>
-          <span className="text-green-400 font-bold">Bullish</span>
+          <span className="text-[#10b981] font-bold">Bullish</span>
         </div>
-        <p className="text-gray-500 text-xs mt-2">
+        <p className="text-[#4b5563] text-xs mt-2">
           Based on 5+ technical indicators across multiple timeframes
         </p>
       </div>
@@ -511,35 +511,35 @@ function MarketOverview() {
   ];
 
   return (
-    <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
+    <div className="glass-card rounded-xl p-5 card-lift">
       <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
         <span className="text-2xl">📈</span>
         Market Overview
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <h4 className="text-sm font-medium text-green-400 mb-3">Top Gainers (24h)</h4>
+          <h4 className="text-sm font-medium text-[#10b981] mb-3">Top Gainers (24h)</h4>
           <div className="space-y-2">
             {topGainers.map((coin) => (
               <div key={coin.symbol} className="flex justify-between items-center bg-neutral-900 rounded-lg p-3">
                 <span className="text-white font-medium">{coin.symbol}</span>
                 <div className="text-right">
                   <p className="text-white">{formatPrice(coin.price)}</p>
-                  <p className="text-green-400 text-sm">+{coin.change.toFixed(2)}%</p>
+                  <p className="text-[#10b981] text-sm">+{coin.change.toFixed(2)}%</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
         <div>
-          <h4 className="text-sm font-medium text-red-400 mb-3">Top Losers (24h)</h4>
+          <h4 className="text-sm font-medium text-[#ef4444] mb-3">Top Losers (24h)</h4>
           <div className="space-y-2">
             {topLosers.map((coin) => (
               <div key={coin.symbol} className="flex justify-between items-center bg-neutral-900 rounded-lg p-3">
                 <span className="text-white font-medium">{coin.symbol}</span>
                 <div className="text-right">
                   <p className="text-white">{formatPrice(coin.price)}</p>
-                  <p className="text-red-400 text-sm">{coin.change.toFixed(2)}%</p>
+                  <p className="text-[#ef4444] text-sm">{coin.change.toFixed(2)}%</p>
                 </div>
               </div>
             ))}
@@ -552,22 +552,22 @@ function MarketOverview() {
 
 function FearGreedIndex() {
   return (
-    <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
+    <div className="glass-card rounded-xl p-5 card-lift">
       <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
         <span className="text-2xl">😰</span>
         Fear & Greed Index
       </h3>
       <div className="flex items-center gap-4">
-        <div className="text-5xl font-bold text-yellow-400">65</div>
+        <div className="text-5xl font-bold text-[#f59e0b]">65</div>
         <div className="flex-1">
-          <p className="text-yellow-400 font-medium mb-2">Greed</p>
+          <p className="text-[#f59e0b] font-medium mb-2">Greed</p>
           <div className="h-4 bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 rounded-full relative">
             <div
               className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full border-2 border-neutral-900 shadow-lg"
               style={{ left: "65%" }}
             />
           </div>
-          <div className="flex justify-between text-xs text-gray-500 mt-1">
+          <div className="flex justify-between text-xs text-[#4b5563] mt-1">
             <span>Extreme Fear</span>
             <span>Extreme Greed</span>
           </div>
@@ -589,22 +589,22 @@ export default function CryptoDashboard() {
   const cryptoData = mockCryptoData[selectedToken];
 
   return (
-    <main className="min-h-screen bg-neutral-900 text-white">
+    <main className="min-h-screen bg-[#0a0a0f] text-white bg-grid">
       {/* Header */}
-      <header className="bg-neutral-800 border-b border-neutral-700 sticky top-0 z-50">
+      <header className="glass-card sticky top-0 z-50 border-b border-[#2a2a3a]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+              <h1 className="text-2xl font-bold gradient-text tracking-tight">
                 Crypto Dashboard
               </h1>
-              <p className="text-gray-400 text-sm">Real-time cryptocurrency tracking & analysis</p>
+              <p className="text-[#6b7280] text-sm">Real-time cryptocurrency tracking & analysis</p>
             </div>
             <div className="flex items-center gap-4">
               <TokenSelector selectedToken={selectedToken} onSelect={setSelectedToken} />
-              <div className="text-right">
-                <p className="text-gray-400 text-xs">Last Updated</p>
-                <p className="text-white text-sm font-medium">
+              <div className="text-right px-4 py-2 glass-card rounded-lg">
+                <p className="text-[#6b7280] text-xs uppercase tracking-wider">Last Updated</p>
+                <p className="text-white text-sm font-mono-nums font-medium">
                   {currentTime.toLocaleTimeString()}
                 </p>
               </div>
@@ -653,33 +653,33 @@ export default function CryptoDashboard() {
 
         {/* Additional Info Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-            <h4 className="text-gray-400 text-xs uppercase tracking-wider mb-2">Dominance</h4>
+          <div className="glass-card rounded-xl p-5 card-lift">
+            <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Dominance</h4>
             <p className="text-xl font-bold text-white">BTC: 52.3%</p>
-            <p className="text-gray-500 text-sm">ETH: 16.4%</p>
+            <p className="text-[#4b5563] text-sm">ETH: 16.4%</p>
           </div>
-          <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-            <h4 className="text-gray-400 text-xs uppercase tracking-wider mb-2">Total Market Cap</h4>
+          <div className="glass-card rounded-xl p-5 card-lift">
+            <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Total Market Cap</h4>
             <p className="text-xl font-bold text-white">$2.54T</p>
-            <p className="text-green-400 text-sm">+1.2% (24h)</p>
+            <p className="text-[#10b981] text-sm">+1.2% (24h)</p>
           </div>
-          <div className="bg-neutral-800 rounded-xl p-4 border border-neutral-700">
-            <h4 className="text-gray-400 text-xs uppercase tracking-wider mb-2">Total Volume (24h)</h4>
+          <div className="glass-card rounded-xl p-5 card-lift">
+            <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Total Volume (24h)</h4>
             <p className="text-xl font-bold text-white">$89.2B</p>
-            <p className="text-red-400 text-sm">-3.4% (24h)</p>
+            <p className="text-[#ef4444] text-sm">-3.4% (24h)</p>
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="bg-neutral-800 border-t border-neutral-700 mt-12">
+      <footer className="glass-card border-t border-[#2a2a3a] mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-gray-400 text-sm">
+            <p className="text-[#6b7280] text-sm">
               Data provided for demonstration purposes. Not financial advice.
             </p>
-            <div className="flex items-center gap-2 text-gray-500 text-sm">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            <div className="flex items-center gap-2 text-[#4b5563] text-sm">
+              <span className="w-2 h-2 bg-[#10b981] rounded-full live-pulse" />
               Live
             </div>
           </div>
