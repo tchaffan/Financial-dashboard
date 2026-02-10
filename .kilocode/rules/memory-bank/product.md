@@ -1,44 +1,49 @@
-# Product Context: Next.js Starter Template
+# Product Context: Crypto Dashboard
 
-## Why This Template Exists
+## Why This Dashboard Exists
 
-Starting a new Next.js project involves boilerplate setup, configuration decisions, and establishing patterns. This template provides a clean, opinionated starting point that eliminates setup friction and establishes best practices from the start. It's optimized for AI-assisted development, where an AI can quickly extend the template based on user requirements.
+Cryptocurrency traders and investors need a comprehensive, real-time view of market data to make informed decisions. This dashboard consolidates multiple data sources into a single, intuitive interface, eliminating the need to switch between multiple platforms for charts, price data, whale alerts, and technical analysis.
 
 ## Problems It Solves
 
-1. **Setup Time**: Eliminates boilerplate configuration (TypeScript, Tailwind, ESLint)
-2. **Decision Fatigue**: Pre-made choices for tooling and patterns
-3. **AI Context**: Memory bank provides persistent context for AI assistants
-4. **Extensibility**: Recipe system for adding common features
-5. **Consistency**: Standardized project structure and conventions
+1. **Fragmented Information**: Brings together TradingView charts, price data, whale alerts, and technical analysis in one place
+2. **Time-Consuming Research**: Provides quick access to key metrics and indicators
+3. **Missed Opportunities**: Real-time whale movement alerts help track large transactions
+4. **Complex Analysis**: Simplifies technical analysis with clear indicators across multiple timeframes
+5. **Market Sentiment**: Fear & Greed Index provides quick market mood assessment
 
 ## How It Should Work (User Flow)
 
-1. User starts with this template
-2. User describes what they want to build to AI assistant
-3. AI adds pages, components, and features as needed
-4. AI uses recipes for common additions (database, auth)
-5. User previews changes via hot reload
-6. Iterate until satisfied
-7. Deploy
+1. User opens the dashboard
+2. Selects a cryptocurrency from the dropdown (BTC, ETH, SOL, etc.)
+3. Views interactive TradingView chart with technical indicators
+4. Monitors real-time price information (price, market cap, volume, supply)
+5. Checks whale movement alerts for large transactions
+6. Reviews technical analysis across daily, weekly, and monthly timeframes
+7. Views market overview with top gainers/losers
+8. Monitors Fear & Greed Index for market sentiment
 
 ## Key User Experience Goals
 
-- **Zero to Feature Fast**: Get building immediately, no setup required
-- **AI-Friendly**: Memory bank and recipes make AI assistance effective
-- **Flexible Foundation**: Can become any type of application
-- **Best Practices Built-In**: TypeScript strict mode, ESLint, clean structure
+- **At-a-Glance Insights**: Critical information visible without scrolling
+- **Real-Time Updates**: Live price data and whale alerts
+- **Intuitive Navigation**: Easy token switching and timeframe selection
+- **Professional Design**: Dark theme optimized for extended use
+- **Responsive Layout**: Works on desktop, tablet, and mobile
 
-## What This Template Provides
+## What This Dashboard Provides
 
-1. **Clean App Structure**: Single page ready for expansion
-2. **Type Safety**: Full TypeScript setup with strict mode
-3. **Modern Styling**: Tailwind CSS 4 ready to use
-4. **Code Quality**: ESLint configured
-5. **Extensibility**: Recipe system for common features
+1. **TradingView Integration**: Interactive charts with pre-loaded technical indicators
+2. **Real-Time Price Data**: Current price, 24h change, market cap, volume, supply
+3. **Whale Movement Tracking**: Alerts for large transactions with type and amount
+4. **Multi-Timeframe Analysis**: Technical indicators for 1D, 1W, 1M timeframes
+5. **Market Overview**: Top gainers/losers, Fear & Greed Index, market dominance
+6. **ATH/ATL Information**: All-time high/low with distance percentages
 
 ## Integration Points
 
-- **Database**: Use add-database recipe for Drizzle + SQLite
-- **Styling**: Tailwind CSS pre-configured
-- **AI Assistance**: Memory bank for context persistence
+- **TradingView**: Chart widget with technical indicators
+- **Crypto APIs** (Future): CoinGecko, CoinMarketCap for real-time data
+- **Whale Alert API** (Future): Real-time whale movement tracking
+- **Authentication** (Future): User accounts and watchlists
+- **Database** (Future): Portfolio tracking and historical data

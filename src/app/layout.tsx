@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Next.js Template",
-  description: "A minimal Next.js starter template",
+  title: "Crypto Dashboard - Real-time Trading & Analysis",
+  description: "Comprehensive cryptocurrency dashboard with TradingView charts, real-time prices, whale movements, and technical analysis",
 };
 
 export default function RootLayout({
