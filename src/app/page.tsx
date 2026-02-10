@@ -46,20 +46,6 @@ interface Watchlist {
   items: WatchlistItem[];
 }
 
-// Popular crypto tokens for selection
-const POPULAR_TOKENS = [
-  { symbol: "BTC", name: "Bitcoin" },
-  { symbol: "ETH", name: "Ethereum" },
-  { symbol: "BNB", name: "BNB" },
-  { symbol: "SOL", name: "Solana" },
-  { symbol: "XRP", name: "XRP" },
-  { symbol: "ADA", name: "Cardano" },
-  { symbol: "DOGE", name: "Dogecoin" },
-  { symbol: "AVAX", name: "Avalanche" },
-  { symbol: "DOT", name: "Polkadot" },
-  { symbol: "MATIC", name: "Polygon" },
-];
-
 // Default watchlist based on the TradingView watchlist provided
 const DEFAULT_WATCHLIST: Watchlist = {
   id: "89868435",
@@ -372,38 +358,29 @@ const formatTimeAgo = (timestamp: string): string => {
   return `${days}d ago`;
 };
 
-// Components
-function TokenSelector({ selectedToken, onSelect }: { selectedToken: string; onSelect: (token: string) => void }) {
-  return (
-    <div className="flex items-center gap-3">
-      <label className="text-[#6b7280] text-sm font-medium">Select Token:</label>
-      <select
-        value={selectedToken}
-        onChange={(e) => onSelect(e.target.value)}
-        className="glass-card text-white rounded-lg px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#3b82f6] cursor-pointer hover:border-[#3b82f6]/30 transition-smooth min-w-[160px]"
-      >
-        {POPULAR_TOKENS.map((token) => (
-          <option key={token.symbol} value={token.symbol}>
-            {token.symbol} - {token.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
+// Parse TradingView watchlist URL to extract symbols
+function parseTradingViewWatchlist(url: string): WatchlistItem[] {
+  // Extract watchlist ID from URL
+  const match = url.match(/watchlists\/(\d+)/);
+  if (!match) return [];
+  
+  // For now, return empty - in a real implementation, this would fetch from TradingView API
+  // Since we can't actually fetch from TradingView due to CORS/auth restrictions,
+  // we'll simulate with the default watchlist
+  return [];
 }
 
-function WatchlistSidebar({ 
+// Components
+function WatchlistTickerList({ 
   watchlist, 
   selectedSymbol, 
   onSelectSymbol,
-  isOpen,
-  onToggle
+  onImportClick
 }: { 
   watchlist: Watchlist; 
   selectedSymbol: string; 
   onSelectSymbol: (symbol: string) => void;
-  isOpen: boolean;
-  onToggle: () => void;
+  onImportClick: () => void;
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   
@@ -413,118 +390,166 @@ function WatchlistSidebar({
   );
 
   return (
-    <>
-      {/* Toggle Button */}
-      <button
-        onClick={onToggle}
-        className="fixed left-0 top-1/2 -translate-y-1/2 z-40 glass-card p-3 rounded-r-xl hover:bg-[#1f1f2e] transition-smooth border-l-0"
-        title={isOpen ? "Close Watchlist" : "Open Watchlist"}
-      >
-        <svg 
-          className={`w-5 h-5 text-[#3b82f6] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
-          fill="none" 
-          stroke="currentColor" 
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-
-      {/* Sidebar */}
-      <div 
-        className={`fixed left-0 top-0 h-full z-30 glass-card border-r border-[#2a2a3a] transition-transform duration-300 ease-in-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-        style={{ width: '320px' }}
-      >
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="p-4 border-b border-[#2a2a3a]">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                <svg className="w-5 h-5 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-                {watchlist.name}
-              </h2>
-              <span className="text-xs text-[#6b7280] bg-[#1f1f2e] px-2 py-1 rounded-full">
-                {watchlist.items.length} items
-              </span>
-            </div>
-            
-            {/* Search */}
-            <div className="relative">
-              <svg 
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6b7280]" 
-                fill="none" 
-                stroke="currentColor" 
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search symbols..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder-[#6b7280] focus:outline-none focus:border-[#3b82f6] transition-smooth"
-              />
-            </div>
-          </div>
-
-          {/* Watchlist Items */}
-          <div className="flex-1 overflow-y-auto scrollbar-thin">
-            {filteredItems.map((item) => (
-              <button
-                key={item.symbol}
-                onClick={() => onSelectSymbol(item.symbol)}
-                className={`w-full text-left p-3 border-b border-[#2a2a3a] transition-smooth hover:bg-[#1f1f2e] ${
-                  selectedSymbol === item.symbol ? 'bg-[#3b82f6]/10 border-l-4 border-l-[#3b82f6]' : 'border-l-4 border-l-transparent'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-white">{item.symbol}</p>
-                    <p className="text-xs text-[#6b7280] truncate max-w-[180px]">{item.name}</p>
-                  </div>
-                  <span className="text-xs text-[#4b5563] bg-[#12121a] px-2 py-1 rounded">
-                    {item.exchange}
-                  </span>
-                </div>
-              </button>
-            ))}
-            {filteredItems.length === 0 && (
-              <div className="p-8 text-center text-[#6b7280]">
-                <svg className="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p className="text-sm">No symbols found</p>
-              </div>
-            )}
-          </div>
-
-          {/* Footer */}
-          <div className="p-4 border-t border-[#2a2a3a] bg-[#12121a]/50">
-            <p className="text-xs text-[#4b5563] text-center">
-              TradingView Watchlist
-            </p>
-          </div>
+    <div className="glass-card rounded-xl h-full flex flex-col overflow-hidden">
+      {/* Header */}
+      <div className="p-4 border-b border-[#2a2a3a]">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+            <svg className="w-5 h-5 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            {watchlist.name}
+          </h2>
+          <span className="text-xs text-[#6b7280] bg-[#1f1f2e] px-2 py-1 rounded-full">
+            {watchlist.items.length}
+          </span>
         </div>
+        
+        {/* Search */}
+        <div className="relative mb-3">
+          <svg 
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6b7280]" 
+            fill="none" 
+            stroke="currentColor" 
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search symbols..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg pl-10 pr-4 py-2 text-sm text-white placeholder-[#6b7280] focus:outline-none focus:border-[#3b82f6] transition-smooth"
+          />
+        </div>
+
+        {/* Import Button */}
+        <button
+          onClick={onImportClick}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[#3b82f6]/10 hover:bg-[#3b82f6]/20 border border-[#3b82f6]/30 rounded-lg text-[#3b82f6] text-sm font-medium transition-smooth"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Import Watchlist
+        </button>
       </div>
 
-      {/* Overlay for mobile */}
-      {isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
-          onClick={onToggle}
-        />
-      )}
-    </>
+      {/* Ticker List */}
+      <div className="flex-1 overflow-y-auto scrollbar-thin">
+        {filteredItems.map((item) => (
+          <button
+            key={item.symbol}
+            onClick={() => onSelectSymbol(item.symbol)}
+            className={`w-full text-left p-3 border-b border-[#2a2a3a] transition-smooth hover:bg-[#1f1f2e] ${
+              selectedSymbol === item.symbol ? 'bg-[#3b82f6]/10 border-l-4 border-l-[#3b82f6]' : 'border-l-4 border-l-transparent'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-white">{item.symbol}</span>
+              <span className="text-xs text-[#4b5563] bg-[#12121a] px-2 py-1 rounded">
+                {item.exchange}
+              </span>
+            </div>
+          </button>
+        ))}
+        {filteredItems.length === 0 && (
+          <div className="p-8 text-center text-[#6b7280]">
+            <svg className="w-12 h-12 mx-auto mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p className="text-sm">No symbols found</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ImportWatchlistModal({ 
+  isOpen, 
+  onClose, 
+  onImport 
+}: { 
+  isOpen: boolean; 
+  onClose: () => void; 
+  onImport: (url: string) => void;
+}) {
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validate TradingView URL
+    if (!url.includes("tradingview.com/watchlists/")) {
+      setError("Please enter a valid TradingView watchlist URL");
+      return;
+    }
+    
+    onImport(url);
+    setUrl("");
+    setError("");
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+      <div className="glass-card rounded-xl p-6 max-w-md w-full border border-[#2a2a3a]">
+        <h3 className="text-xl font-semibold text-white mb-4">Import Watchlist</h3>
+        <p className="text-[#6b7280] text-sm mb-4">
+          Enter a TradingView watchlist URL to import symbols. Example: https://www.tradingview.com/watchlists/89868435/
+        </p>
+        
+        <form onSubmit={handleSubmit}>
+          <div className="mb-4">
+            <input
+              type="text"
+              placeholder="https://www.tradingview.com/watchlists/..."
+              value={url}
+              onChange={(e) => {
+                setUrl(e.target.value);
+                setError("");
+              }}
+              className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-3 text-white placeholder-[#6b7280] focus:outline-none focus:border-[#3b82f6] transition-smooth"
+            />
+            {error && (
+              <p className="text-[#ef4444] text-sm mt-2">{error}</p>
+            )}
+          </div>
+          
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2 bg-[#2a2a3a] hover:bg-[#3a3a4a] rounded-lg text-white font-medium transition-smooth"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] rounded-lg text-white font-medium transition-smooth"
+            >
+              Import
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }
 
 function TradingViewChart({ symbol }: { symbol: string }) {
   useEffect(() => {
+    // Clear previous chart
+    const container = document.getElementById("tradingview_chart");
+    if (container) {
+      container.innerHTML = "";
+    }
+
     const script = document.createElement("script");
     script.src = "https://s3.tradingview.com/tv.js";
     script.async = true;
@@ -534,7 +559,7 @@ function TradingViewChart({ symbol }: { symbol: string }) {
       // @ts-ignore - TradingView widget
       new TradingView.widget({
         autosize: true,
-        symbol: `BINANCE:${symbol}USDT`,
+        symbol: symbol,
         interval: "D",
         timezone: "Etc/UTC",
         theme: "dark",
@@ -555,13 +580,15 @@ function TradingViewChart({ symbol }: { symbol: string }) {
     };
 
     return () => {
-      document.body.removeChild(script);
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
     };
   }, [symbol]);
 
   return (
-    <div className="glass-card rounded-xl p-1 overflow-hidden">
-      <div id="tradingview_chart" className="h-[500px] rounded-lg" />
+    <div className="glass-card rounded-xl p-1 overflow-hidden h-full">
+      <div id="tradingview_chart" className="h-full min-h-[500px] rounded-lg" />
     </div>
   );
 }
@@ -807,47 +834,80 @@ function FearGreedIndex() {
 }
 
 export default function CryptoDashboard() {
-  const [selectedToken, setSelectedToken] = useState("BTC");
+  const [selectedSymbol, setSelectedSymbol] = useState("NASDAQ:AAPL");
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedWatchlistSymbol, setSelectedWatchlistSymbol] = useState<string | null>(null);
+  const [watchlist, setWatchlist] = useState<Watchlist>(DEFAULT_WATCHLIST);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const cryptoData = mockCryptoData[selectedToken];
+  // Get display data - use crypto data if available, otherwise use stock format
+  const getDisplayData = (symbol: string): CryptoData => {
+    // Extract base symbol (e.g., "NASDAQ:AAPL" -> "AAPL")
+    const baseSymbol = symbol.split(":").pop() || symbol;
+    
+    // Check if it's a crypto we have data for
+    if (mockCryptoData[baseSymbol]) {
+      return mockCryptoData[baseSymbol];
+    }
+    
+    // Return default data for stocks
+    return {
+      id: baseSymbol.toLowerCase(),
+      symbol: baseSymbol,
+      name: baseSymbol,
+      price: 150.00,
+      priceChange24h: 1.25,
+      marketCap: 250000000000,
+      volume24h: 5000000000,
+      circulatingSupply: 15000000000,
+      allTimeHigh: 200.00,
+      allTimeLow: 50.00,
+    };
+  };
 
-  // Handle watchlist symbol selection
-  const handleWatchlistSelect = (symbol: string) => {
-    setSelectedWatchlistSymbol(symbol);
-    // For now, just log it - in a real app, this would update the chart
-    console.log(`Selected from watchlist: ${symbol}`);
+  const cryptoData = getDisplayData(selectedSymbol);
+
+  // Handle watchlist import
+  const handleImportWatchlist = (url: string) => {
+    // In a real implementation, this would fetch from TradingView API
+    // For now, we'll just log it and show a message
+    console.log("Importing watchlist from:", url);
+    
+    // Simulate import by keeping the default watchlist
+    // In production, this would parse the URL and fetch the actual watchlist data
+    alert("Watchlist import functionality would fetch from TradingView API. Using default watchlist for now.");
   };
 
   return (
     <main className="min-h-screen bg-[#0a0a0f] text-white bg-grid">
-      {/* Watchlist Sidebar */}
-      <WatchlistSidebar
-        watchlist={DEFAULT_WATCHLIST}
-        selectedSymbol={selectedWatchlistSymbol || ""}
-        onSelectSymbol={handleWatchlistSelect}
-        isOpen={sidebarOpen}
-        onToggle={() => setSidebarOpen(!sidebarOpen)}
+      {/* Import Modal */}
+      <ImportWatchlistModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImport={handleImportWatchlist}
       />
+
       {/* Header */}
-      <header className="glass-card sticky top-0 z-50 border-b border-[#2a2a3a]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <header className="glass-card sticky top-0 z-40 border-b border-[#2a2a3a]">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <h1 className="text-2xl font-bold gradient-text tracking-tight">
-                Crypto Dashboard
+                Trading Dashboard
               </h1>
-              <p className="text-[#6b7280] text-sm">Real-time cryptocurrency tracking & analysis</p>
+              <p className="text-[#6b7280] text-sm">Real-time market tracking & analysis</p>
             </div>
             <div className="flex items-center gap-4">
-              <TokenSelector selectedToken={selectedToken} onSelect={setSelectedToken} />
+              <div className="text-right px-4 py-2 glass-card rounded-lg">
+                <p className="text-[#6b7280] text-xs uppercase tracking-wider">Selected Symbol</p>
+                <p className="text-white text-sm font-mono-nums font-medium">
+                  {selectedSymbol}
+                </p>
+              </div>
               <div className="text-right px-4 py-2 glass-card rounded-lg">
                 <p className="text-[#6b7280] text-xs uppercase tracking-wider">Last Updated</p>
                 <p className="text-white text-sm font-mono-nums font-medium">
@@ -860,16 +920,28 @@ export default function CryptoDashboard() {
       </header>
 
       {/* Main Content */}
-      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-[320px]' : ''}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Price Info */}
         <div className="mb-6">
           <PriceInfo data={cryptoData} />
         </div>
 
-        {/* Chart Section */}
-        <div className="mb-6">
-          <TradingViewChart symbol={selectedToken} />
+        {/* Chart Section with Watchlist */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+          {/* Chart - takes up 3 columns */}
+          <div className="lg:col-span-3">
+            <TradingViewChart symbol={selectedSymbol} />
+          </div>
+          
+          {/* Watchlist - takes up 1 column, always visible */}
+          <div className="lg:col-span-1 h-[500px]">
+            <WatchlistTickerList
+              watchlist={watchlist}
+              selectedSymbol={selectedSymbol}
+              onSelectSymbol={setSelectedSymbol}
+              onImportClick={() => setIsImportModalOpen(true)}
+            />
+          </div>
         </div>
 
         {/* Two Column Layout */}
@@ -917,11 +989,10 @@ export default function CryptoDashboard() {
           </div>
         </div>
       </div>
-      </div>
 
       {/* Footer */}
-      <footer className={`glass-card border-t border-[#2a2a3a] mt-12 transition-all duration-300 ${sidebarOpen ? 'lg:ml-[320px]' : ''}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <footer className="glass-card border-t border-[#2a2a3a] mt-12">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
             <p className="text-[#6b7280] text-sm">
               Data provided for demonstration purposes. Not financial advice.
