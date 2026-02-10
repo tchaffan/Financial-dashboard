@@ -2,6 +2,11 @@
 
 import { useState, useEffect } from "react";
 
+// Import new Market Intelligence components
+import { RealTimePriceStream } from "@/components/market-intelligence/RealTimePriceStream";
+import { EconomicCalendar } from "@/components/market-intelligence/EconomicCalendar";
+import { SentimentAnalysis } from "@/components/market-intelligence/SentimentAnalysis";
+
 // Types for our data
 interface CryptoData {
   id: string;
@@ -1774,7 +1779,7 @@ export default function CryptoDashboard() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [watchlist, setWatchlist] = useState<Watchlist>(DEFAULT_WATCHLIST);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "portfolio">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "portfolio">("dashboard");
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -1853,6 +1858,19 @@ export default function CryptoDashboard() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                 </svg>
                 Dashboard
+              </button>
+              <button
+                onClick={() => setActiveTab("marketIntelligence")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                  activeTab === "marketIntelligence"
+                    ? "bg-[#3b82f6] text-white"
+                    : "text-[#6b7280] hover:text-white"
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                Market Intelligence
               </button>
               <button
                 onClick={() => setActiveTab("portfolio")}
@@ -1950,6 +1968,44 @@ export default function CryptoDashboard() {
               
               {/* Price & Volatility Alerts */}
               <PriceVolatilityAlerts />
+            </div>
+          </>
+        ) : activeTab === "marketIntelligence" ? (
+          <>
+            {/* Market Intelligence Tab Content */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-white mb-2">Market Intelligence</h2>
+              <p className="text-[#6b7280]">Real-time data feeds, economic events, and sentiment analysis</p>
+            </div>
+
+            {/* Real-Time Price Stream */}
+            <div className="mb-6">
+              <RealTimePriceStream symbol={selectedSymbol.split(":").pop() || "BTC"} />
+            </div>
+
+            {/* Two Column Layout - Economic Calendar & Sentiment Analysis */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <EconomicCalendar />
+              <SentimentAnalysis symbol={selectedSymbol} />
+            </div>
+
+            {/* Additional Market Data */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="glass-card rounded-xl p-5 card-lift">
+                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Data Latency</h4>
+                <p className="text-xl font-bold text-white">45ms</p>
+                <p className="text-[#10b981] text-sm">Real-time streaming</p>
+              </div>
+              <div className="glass-card rounded-xl p-5 card-lift">
+                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Active Sources</h4>
+                <p className="text-xl font-bold text-white">6</p>
+                <p className="text-[#6b7280] text-sm">News, Twitter, Reddit, Telegram, Discord, YouTube</p>
+              </div>
+              <div className="glass-card rounded-xl p-5 card-lift">
+                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Upcoming Events</h4>
+                <p className="text-xl font-bold text-white">9</p>
+                <p className="text-[#f59e0b] text-sm">3 high impact events</p>
+              </div>
             </div>
           </>
         ) : (
