@@ -75,6 +75,34 @@ interface PriceAlert {
   createdAt: string;
 }
 
+// Portfolio types
+interface PortfolioAsset {
+  id: string;
+  symbol: string;
+  name: string;
+  quantity: number;
+  avgBuyPrice: number;
+  currentPrice: number;
+  value: number;
+  pnl: number;
+  pnlPercent: number;
+  allocation: number;
+  type: "crypto" | "stock" | "etf";
+}
+
+interface Transaction {
+  id: string;
+  symbol: string;
+  type: "buy" | "sell" | "deposit" | "withdrawal";
+  quantity: number;
+  price: number;
+  total: number;
+  date: string;
+  status: "completed" | "pending" | "failed";
+  exchange?: string;
+  fee?: number;
+}
+
 // Default watchlist based on the TradingView watchlist provided
 const DEFAULT_WATCHLIST: Watchlist = {
   id: "89868435",
@@ -432,6 +460,173 @@ const mockSentimentData: SentimentData[] = [
     volume: 320000,
     trend: "down",
     topKeywords: ["Community", "Staking", "Airdrop", "Whitelist"],
+  },
+];
+
+// Mock portfolio data
+const mockPortfolioAssets: PortfolioAsset[] = [
+  {
+    id: "1",
+    symbol: "BTC",
+    name: "Bitcoin",
+    quantity: 0.5,
+    avgBuyPrice: 45000,
+    currentPrice: 67542.30,
+    value: 33771.15,
+    pnl: 11271.15,
+    pnlPercent: 50.09,
+    allocation: 45.2,
+    type: "crypto",
+  },
+  {
+    id: "2",
+    symbol: "ETH",
+    name: "Ethereum",
+    quantity: 5,
+    avgBuyPrice: 2800,
+    currentPrice: 3456.78,
+    value: 17283.90,
+    pnl: 3283.90,
+    pnlPercent: 23.46,
+    allocation: 23.1,
+    type: "crypto",
+  },
+  {
+    id: "3",
+    symbol: "NVDA",
+    name: "NVIDIA Corp",
+    quantity: 50,
+    avgBuyPrice: 450,
+    currentPrice: 875.25,
+    value: 43762.50,
+    pnl: 21262.50,
+    pnlPercent: 94.50,
+    allocation: 58.5,
+    type: "stock",
+  },
+  {
+    id: "4",
+    symbol: "AAPL",
+    name: "Apple Inc",
+    quantity: 100,
+    avgBuyPrice: 150,
+    currentPrice: 195.89,
+    value: 19589.00,
+    pnl: 4589.00,
+    pnlPercent: 30.59,
+    allocation: 26.2,
+    type: "stock",
+  },
+  {
+    id: "5",
+    symbol: "SOL",
+    name: "Solana",
+    quantity: 100,
+    avgBuyPrice: 95,
+    currentPrice: 178.45,
+    value: 17845.00,
+    pnl: 8345.00,
+    pnlPercent: 87.84,
+    allocation: 23.9,
+    type: "crypto",
+  },
+];
+
+const mockTransactions: Transaction[] = [
+  {
+    id: "tx1",
+    symbol: "NVDA",
+    type: "buy",
+    quantity: 50,
+    price: 450,
+    total: 22500,
+    date: new Date(Date.now() - 86400000 * 30).toISOString(),
+    status: "completed",
+    exchange: "NASDAQ",
+    fee: 0,
+  },
+  {
+    id: "tx2",
+    symbol: "BTC",
+    type: "buy",
+    quantity: 0.25,
+    price: 42000,
+    total: 10500,
+    date: new Date(Date.now() - 86400000 * 45).toISOString(),
+    status: "completed",
+    exchange: "Coinbase",
+    fee: 52.50,
+  },
+  {
+    id: "tx3",
+    symbol: "ETH",
+    type: "buy",
+    quantity: 5,
+    price: 2800,
+    total: 14000,
+    date: new Date(Date.now() - 86400000 * 60).toISOString(),
+    status: "completed",
+    exchange: "Binance",
+    fee: 14,
+  },
+  {
+    id: "tx4",
+    symbol: "AAPL",
+    type: "buy",
+    quantity: 100,
+    price: 150,
+    total: 15000,
+    date: new Date(Date.now() - 86400000 * 90).toISOString(),
+    status: "completed",
+    exchange: "NASDAQ",
+    fee: 0,
+  },
+  {
+    id: "tx5",
+    symbol: "SOL",
+    type: "buy",
+    quantity: 100,
+    price: 95,
+    total: 9500,
+    date: new Date(Date.now() - 86400000 * 20).toISOString(),
+    status: "completed",
+    exchange: "Kraken",
+    fee: 9.50,
+  },
+  {
+    id: "tx6",
+    symbol: "BTC",
+    type: "buy",
+    quantity: 0.25,
+    price: 48000,
+    total: 12000,
+    date: new Date(Date.now() - 86400000 * 15).toISOString(),
+    status: "completed",
+    exchange: "Coinbase",
+    fee: 60,
+  },
+  {
+    id: "tx7",
+    symbol: "NVDA",
+    type: "sell",
+    quantity: 25,
+    price: 850,
+    total: 21250,
+    date: new Date(Date.now() - 86400000 * 5).toISOString(),
+    status: "completed",
+    exchange: "NASDAQ",
+    fee: 0,
+  },
+  {
+    id: "tx8",
+    symbol: "ETH",
+    type: "deposit",
+    quantity: 2,
+    price: 0,
+    total: 0,
+    date: new Date(Date.now() - 86400000 * 120).toISOString(),
+    status: "completed",
+    exchange: "Wallet Transfer",
   },
 ];
 
@@ -1249,11 +1444,337 @@ function PriceVolatilityAlerts() {
   );
 }
 
+// Portfolio Components
+function AssetAllocationOverview({ assets }: { assets: PortfolioAsset[] }) {
+  const totalValue = assets.reduce((sum, asset) => sum + asset.value, 0);
+  const totalPnl = assets.reduce((sum, asset) => sum + asset.pnl, 0);
+  const totalPnlPercent = (totalPnl / (totalValue - totalPnl)) * 100;
+
+  const cryptoAssets = assets.filter(a => a.type === "crypto");
+  const stockAssets = assets.filter(a => a.type === "stock");
+  const cryptoValue = cryptoAssets.reduce((sum, a) => sum + a.value, 0);
+  const stockValue = stockAssets.reduce((sum, a) => sum + a.value, 0);
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+        </svg>
+        Asset Allocation Overview
+      </h3>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Portfolio Value</p>
+          <p className="text-2xl font-bold text-white">{formatCurrency(totalValue)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total P&L</p>
+          <p className={`text-2xl font-bold ${totalPnl >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+            {totalPnl >= 0 ? "+" : ""}{formatCurrency(totalPnl)}
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">P&L %</p>
+          <p className={`text-2xl font-bold ${totalPnlPercent >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+            {totalPnlPercent >= 0 ? "+" : ""}{totalPnlPercent.toFixed(2)}%
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Assets</p>
+          <p className="text-2xl font-bold text-white">{assets.length}</p>
+        </div>
+      </div>
+
+      {/* Asset Type Breakdown */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <div className="flex justify-between items-center mb-3">
+            <span className="text-white font-medium">Cryptocurrency</span>
+            <span className="text-[#3b82f6] font-bold">{formatCurrency(cryptoValue)}</span>
+          </div>
+          <div className="h-3 bg-[#1f1f2e] rounded-full overflow-hidden mb-2">
+            <div 
+              className="h-full bg-gradient-to-r from-[#3b82f6] to-[#60a5fa] rounded-full"
+              style={{ width: `${(cryptoValue / totalValue) * 100}%` }}
+            />
+          </div>
+          <p className="text-[#6b7280] text-sm">{((cryptoValue / totalValue) * 100).toFixed(1)}% of portfolio</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <div className="flex justify-between items-center mb-3">
+            <span className="text-white font-medium">Stocks</span>
+            <span className="text-[#8b5cf6] font-bold">{formatCurrency(stockValue)}</span>
+          </div>
+          <div className="h-3 bg-[#1f1f2e] rounded-full overflow-hidden mb-2">
+            <div 
+              className="h-full bg-gradient-to-r from-[#8b5cf6] to-[#a78bfa] rounded-full"
+              style={{ width: `${(stockValue / totalValue) * 100}%` }}
+            />
+          </div>
+          <p className="text-[#6b7280] text-sm">{((stockValue / totalValue) * 100).toFixed(1)}% of portfolio</p>
+        </div>
+      </div>
+
+      {/* Individual Assets */}
+      <div className="space-y-3">
+        <h4 className="text-sm font-medium text-[#6b7280] uppercase tracking-wider">Holdings</h4>
+        {assets.map((asset) => (
+          <div key={asset.id} className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a] hover:border-[#3b82f6]/30 transition-smooth">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm ${
+                  asset.type === "crypto" ? "bg-[#3b82f6]/20 text-[#3b82f6]" : "bg-[#8b5cf6]/20 text-[#8b5cf6]"
+                }`}>
+                  {asset.symbol.slice(0, 2)}
+                </div>
+                <div>
+                  <p className="text-white font-medium">{asset.symbol}</p>
+                  <p className="text-[#6b7280] text-sm">{asset.name}</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-white font-medium">{formatCurrency(asset.value)}</p>
+                <p className="text-[#6b7280] text-sm">{asset.quantity} {asset.symbol}</p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <span className="text-[#6b7280] text-sm">Avg: {formatPrice(asset.avgBuyPrice)}</span>
+                <span className="text-[#6b7280] text-sm">Current: {formatPrice(asset.currentPrice)}</span>
+              </div>
+              <div className={`flex items-center gap-1 ${asset.pnl >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+                <span className="font-medium">{asset.pnl >= 0 ? "+" : ""}{formatCurrency(asset.pnl)}</span>
+                <span className="text-sm">({asset.pnl >= 0 ? "+" : ""}{asset.pnlPercent.toFixed(2)}%)</span>
+              </div>
+            </div>
+            <div className="mt-2 h-1.5 bg-[#1f1f2e] rounded-full overflow-hidden">
+              <div 
+                className={`h-full rounded-full ${asset.pnl >= 0 ? "bg-[#10b981]" : "bg-[#ef4444]"}`}
+                style={{ width: `${asset.allocation}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PnLPerformanceMetrics({ assets }: { assets: PortfolioAsset[] }) {
+  const totalValue = assets.reduce((sum, asset) => sum + asset.value, 0);
+  const totalCost = assets.reduce((sum, asset) => sum + (asset.avgBuyPrice * asset.quantity), 0);
+  const totalPnl = totalValue - totalCost;
+  const totalPnlPercent = (totalPnl / totalCost) * 100;
+
+  const bestPerformer = assets.reduce((best, current) => current.pnlPercent > best.pnlPercent ? current : best, assets[0]);
+  const worstPerformer = assets.reduce((worst, current) => current.pnlPercent < worst.pnlPercent ? current : worst, assets[0]);
+
+  // Mock performance data for chart
+  const performanceData = [
+    { period: "1D", value: 2.5 },
+    { period: "1W", value: 8.3 },
+    { period: "1M", value: 15.7 },
+    { period: "3M", value: 42.1 },
+    { period: "6M", value: 68.9 },
+    { period: "1Y", value: 124.5 },
+    { period: "YTD", value: 35.2 },
+  ];
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+        Profit & Loss Performance
+      </h3>
+
+      {/* Key Metrics */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Invested</p>
+          <p className="text-xl font-bold text-white">{formatCurrency(totalCost)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Current Value</p>
+          <p className="text-xl font-bold text-white">{formatCurrency(totalValue)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Net P&L</p>
+          <p className={`text-xl font-bold ${totalPnl >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+            {totalPnl >= 0 ? "+" : ""}{formatCurrency(totalPnl)}
+          </p>
+        </div>
+      </div>
+
+      {/* Performance Periods */}
+      <div className="mb-6">
+        <h4 className="text-sm font-medium text-[#6b7280] uppercase tracking-wider mb-4">Performance by Period</h4>
+        <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
+          {performanceData.map((data) => (
+            <div key={data.period} className="bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a] text-center">
+              <p className="text-[#6b7280] text-xs mb-1">{data.period}</p>
+              <p className={`text-lg font-bold ${data.value >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+                {data.value >= 0 ? "+" : ""}{data.value}%
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Best/Worst Performers */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#10b981]/30">
+          <div className="flex items-center gap-2 mb-3">
+            <svg className="w-5 h-5 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+            </svg>
+            <span className="text-[#10b981] font-medium">Best Performer</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <div>
+              <p className="text-white font-bold text-lg">{bestPerformer.symbol}</p>
+              <p className="text-[#6b7280] text-sm">{bestPerformer.name}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[#10b981] font-bold text-xl">+{bestPerformer.pnlPercent.toFixed(2)}%</p>
+              <p className="text-[#6b7280] text-sm">+{formatCurrency(bestPerformer.pnl)}</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#ef4444]/30">
+          <div className="flex items-center gap-2 mb-3">
+            <svg className="w-5 h-5 text-[#ef4444]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            <span className="text-[#ef4444] font-medium">Worst Performer</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <div>
+              <p className="text-white font-bold text-lg">{worstPerformer.symbol}</p>
+              <p className="text-[#6b7280] text-sm">{worstPerformer.name}</p>
+            </div>
+            <div className="text-right">
+              <p className={`font-bold text-xl ${worstPerformer.pnlPercent >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+                {worstPerformer.pnlPercent >= 0 ? "+" : ""}{worstPerformer.pnlPercent.toFixed(2)}%
+              </p>
+              <p className="text-[#6b7280] text-sm">{formatCurrency(worstPerformer.pnl)}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TransactionHistoryLog({ transactions }: { transactions: Transaction[] }) {
+  const [filter, setFilter] = useState<"all" | "buy" | "sell" | "transfer">("all");
+
+  const filteredTransactions = filter === "all" 
+    ? transactions 
+    : filter === "transfer" 
+      ? transactions.filter(t => t.type === "deposit" || t.type === "withdrawal")
+      : transactions.filter(t => t.type === filter);
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "buy": return "bg-[#10b981]/20 text-[#10b981]";
+      case "sell": return "bg-[#ef4444]/20 text-[#ef4444]";
+      case "deposit": return "bg-[#3b82f6]/20 text-[#3b82f6]";
+      case "withdrawal": return "bg-[#f59e0b]/20 text-[#f59e0b]";
+      default: return "bg-[#6b7280]/20 text-[#6b7280]";
+    }
+  };
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+        <h3 className="text-xl font-semibold text-white flex items-center gap-2">
+          <svg className="w-6 h-6 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2z" />
+          </svg>
+          Transaction History
+        </h3>
+        <div className="flex gap-2">
+          {["all", "buy", "sell", "transfer"].map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f as typeof filter)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-smooth ${
+                filter === f 
+                  ? "bg-[#3b82f6] text-white" 
+                  : "bg-[#12121a] text-[#6b7280] hover:text-white border border-[#2a2a3a]"
+              }`}
+            >
+              {f.charAt(0).toUpperCase() + f.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3 max-h-[500px] overflow-y-auto">
+        {filteredTransactions.map((tx) => (
+          <div key={tx.id} className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a] hover:border-[#3b82f6]/30 transition-smooth">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold ${getTypeColor(tx.type)}`}>
+                  {tx.type === "buy" ? "B" : tx.type === "sell" ? "S" : tx.type === "deposit" ? "D" : "W"}
+                </div>
+                <div>
+                  <p className="text-white font-medium">{tx.type.charAt(0).toUpperCase() + tx.type.slice(1)} {tx.symbol}</p>
+                  <p className="text-[#6b7280] text-sm">{tx.exchange || "Direct"}</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-white font-medium">
+                  {tx.type === "buy" || tx.type === "sell" ? formatCurrency(tx.total) : `${tx.quantity} ${tx.symbol}`}
+                </p>
+                <p className="text-[#6b7280] text-sm">
+                  {tx.type === "buy" || tx.type === "sell" ? `${tx.quantity} @ ${formatPrice(tx.price)}` : formatTimeAgo(tx.date)}
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between text-sm">
+              <div className="flex items-center gap-4">
+                <span className="text-[#6b7280]">{new Date(tx.date).toLocaleDateString()}</span>
+                {tx.fee && tx.fee > 0 && (
+                  <span className="text-[#6b7280]">Fee: {formatCurrency(tx.fee)}</span>
+                )}
+              </div>
+              <span className={`px-2 py-0.5 rounded-full text-xs ${
+                tx.status === "completed" ? "bg-[#10b981]/20 text-[#10b981]" :
+                tx.status === "pending" ? "bg-[#f59e0b]/20 text-[#f59e0b]" :
+                "bg-[#ef4444]/20 text-[#ef4444]"
+              }`}>
+                {tx.status.charAt(0).toUpperCase() + tx.status.slice(1)}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {filteredTransactions.length === 0 && (
+        <div className="text-center py-12">
+          <svg className="w-16 h-16 mx-auto mb-4 text-[#2a2a3a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <p className="text-[#6b7280]">No transactions found</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CryptoDashboard() {
   const [selectedSymbol, setSelectedSymbol] = useState("NASDAQ:AAPL");
   const [currentTime, setCurrentTime] = useState(new Date());
   const [watchlist, setWatchlist] = useState<Watchlist>(DEFAULT_WATCHLIST);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"dashboard" | "portfolio">("dashboard");
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -1317,6 +1838,37 @@ export default function CryptoDashboard() {
               </h1>
               <p className="text-[#6b7280] text-sm">Real-time market tracking & analysis</p>
             </div>
+            
+            {/* Tab Navigation */}
+            <div className="flex items-center gap-2 bg-[#12121a] rounded-lg p-1 border border-[#2a2a3a]">
+              <button
+                onClick={() => setActiveTab("dashboard")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                  activeTab === "dashboard"
+                    ? "bg-[#3b82f6] text-white"
+                    : "text-[#6b7280] hover:text-white"
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                Dashboard
+              </button>
+              <button
+                onClick={() => setActiveTab("portfolio")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                  activeTab === "portfolio"
+                    ? "bg-[#3b82f6] text-white"
+                    : "text-[#6b7280] hover:text-white"
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Portfolio
+              </button>
+            </div>
+
             <div className="flex items-center gap-4">
               <div className="text-right px-4 py-2 glass-card rounded-lg">
                 <p className="text-[#6b7280] text-xs uppercase tracking-wider">Selected Symbol</p>
@@ -1337,66 +1889,85 @@ export default function CryptoDashboard() {
 
       {/* Main Content */}
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Price Info */}
-        <div className="mb-6">
-          <PriceInfo data={cryptoData} />
-        </div>
+        {activeTab === "dashboard" ? (
+          <>
+            {/* Price Info */}
+            <div className="mb-6">
+              <PriceInfo data={cryptoData} />
+            </div>
 
-        {/* Chart Section with Watchlist */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-          {/* Chart - takes up 3 columns */}
-          <div className="lg:col-span-3">
-            <TradingViewChart symbol={selectedSymbol} />
-          </div>
-          
-          {/* Watchlist - takes up 1 column, always visible */}
-          <div className="lg:col-span-1 h-[500px]">
-            <WatchlistTickerList
-              watchlist={watchlist}
-              selectedSymbol={selectedSymbol}
-              onSelectSymbol={setSelectedSymbol}
-              onImportClick={() => setIsImportModalOpen(true)}
-            />
-          </div>
-        </div>
+            {/* Chart Section with Watchlist */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
+              {/* Chart - takes up 3 columns */}
+              <div className="lg:col-span-3">
+                <TradingViewChart symbol={selectedSymbol} />
+              </div>
+              
+              {/* Watchlist - takes up 1 column, always visible */}
+              <div className="lg:col-span-1 h-[500px]">
+                <WatchlistTickerList
+                  watchlist={watchlist}
+                  selectedSymbol={selectedSymbol}
+                  onSelectSymbol={setSelectedSymbol}
+                  onImportClick={() => setIsImportModalOpen(true)}
+                />
+              </div>
+            </div>
 
-        {/* Two Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          {/* Left Column - 2/3 width */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* ATH Info */}
-            <ATHInfo data={cryptoData} />
+            {/* Two Column Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+              {/* Left Column - 2/3 width */}
+              <div className="lg:col-span-2 space-y-6">
+                {/* ATH Info */}
+                <ATHInfo data={cryptoData} />
 
-            {/* Technical Analysis */}
-            <TechnicalAnalysis indicators={mockTechnicalIndicators} />
-          </div>
+                {/* Technical Analysis */}
+                <TechnicalAnalysis indicators={mockTechnicalIndicators} />
+              </div>
 
-          {/* Right Column - 1/3 width */}
-          <div className="space-y-6">
-            {/* Fear & Greed Index */}
-            <FearGreedIndex />
+              {/* Right Column - 1/3 width */}
+              <div className="space-y-6">
+                {/* Fear & Greed Index */}
+                <FearGreedIndex />
 
-            {/* Whale Alerts */}
-            <WhaleAlerts alerts={mockWhaleAlerts} />
-          </div>
-        </div>
+                {/* Whale Alerts */}
+                <WhaleAlerts alerts={mockWhaleAlerts} />
+              </div>
+            </div>
 
-        {/* Market Overview */}
-        <div className="mb-6">
-          <MarketOverview />
-        </div>
+            {/* Market Overview */}
+            <div className="mb-6">
+              <MarketOverview />
+            </div>
 
-        {/* New Features Section - News, Sentiment, Alerts */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          {/* Crypto News Feed */}
-          <CryptoNewsFeed />
-          
-          {/* Social Sentiment Analysis */}
-          <SocialSentiment />
-          
-          {/* Price & Volatility Alerts */}
-          <PriceVolatilityAlerts />
-        </div>
+            {/* New Features Section - News, Sentiment, Alerts */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+              {/* Crypto News Feed */}
+              <CryptoNewsFeed />
+              
+              {/* Social Sentiment Analysis */}
+              <SocialSentiment />
+              
+              {/* Price & Volatility Alerts */}
+              <PriceVolatilityAlerts />
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Portfolio Tab Content */}
+            <div className="mb-6">
+              <AssetAllocationOverview assets={mockPortfolioAssets} />
+            </div>
+
+            <div className="mb-6">
+              <PnLPerformanceMetrics assets={mockPortfolioAssets} />
+            </div>
+
+            <div className="mb-6">
+              <TransactionHistoryLog transactions={mockTransactions} />
+            </div>
+          </>
+        )}
 
         {/* Additional Info Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
