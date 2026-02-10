@@ -46,6 +46,35 @@ interface Watchlist {
   items: WatchlistItem[];
 }
 
+interface NewsItem {
+  id: string;
+  title: string;
+  source: string;
+  timeAgo: string;
+  sentiment: "positive" | "negative" | "neutral";
+  category: string;
+  url?: string;
+}
+
+interface SentimentData {
+  platform: string;
+  sentiment: number;
+  volume: number;
+  trend: "up" | "down" | "flat";
+  topKeywords: string[];
+}
+
+interface PriceAlert {
+  id: string;
+  symbol: string;
+  type: "price" | "volatility";
+  condition: "above" | "below";
+  targetValue: number;
+  currentValue: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
 // Default watchlist based on the TradingView watchlist provided
 const DEFAULT_WATCHLIST: Watchlist = {
   id: "89868435",
@@ -320,6 +349,134 @@ const mockTechnicalIndicators: TechnicalIndicator[] = [
   { name: "EMA (50)", value: "$65,890", signal: "bullish", timeframe: "1W" },
   { name: "RSI (14)", value: "55.8", signal: "neutral", timeframe: "1M" },
   { name: "MACD", value: "Consolidation", signal: "neutral", timeframe: "1M" },
+];
+
+// Mock news data
+const mockNewsItems: NewsItem[] = [
+  {
+    id: "1",
+    title: "Bitcoin ETFs see record inflows as institutional adoption accelerates",
+    source: "CoinDesk",
+    timeAgo: "15m ago",
+    sentiment: "positive",
+    category: "ETF",
+  },
+  {
+    id: "2",
+    title: "Ethereum Layer 2 solutions process over 5M transactions daily",
+    source: "The Block",
+    timeAgo: "32m ago",
+    sentiment: "positive",
+    category: "Layer 2",
+  },
+  {
+    id: "3",
+    title: "SEC delays decision on spot Ethereum ETF applications",
+    source: "Reuters",
+    timeAgo: "1h ago",
+    sentiment: "negative",
+    category: "Regulation",
+  },
+  {
+    id: "4",
+    title: "Major bank announces crypto custody services for institutional clients",
+    source: "Bloomberg",
+    timeAgo: "2h ago",
+    sentiment: "positive",
+    category: "Adoption",
+  },
+  {
+    id: "5",
+    title: "DeFi protocol reaches $1B in total value locked",
+    source: "DeFi Pulse",
+    timeAgo: "3h ago",
+    sentiment: "positive",
+    category: "DeFi",
+  },
+  {
+    id: "6",
+    title: "Crypto mining difficulty adjusts to new all-time high",
+    source: "CryptoSlate",
+    timeAgo: "4h ago",
+    sentiment: "neutral",
+    category: "Mining",
+  },
+];
+
+// Mock sentiment data
+const mockSentimentData: SentimentData[] = [
+  {
+    platform: "Twitter/X",
+    sentiment: 72,
+    volume: 1250000,
+    trend: "up",
+    topKeywords: ["#Bitcoin", "#ETH", "Bullish", "Moon", "ATH"],
+  },
+  {
+    platform: "Reddit",
+    sentiment: 68,
+    volume: 450000,
+    trend: "up",
+    topKeywords: ["HODL", "DCA", "Altcoins", "DeFi", "NFT"],
+  },
+  {
+    platform: "Telegram",
+    sentiment: 75,
+    volume: 890000,
+    trend: "flat",
+    topKeywords: ["Signals", "Trading", "Alpha", "Gems", "Launch"],
+  },
+  {
+    platform: "Discord",
+    sentiment: 65,
+    volume: 320000,
+    trend: "down",
+    topKeywords: ["Community", "Staking", "Airdrop", "Whitelist"],
+  },
+];
+
+// Mock price alerts
+const mockPriceAlerts: PriceAlert[] = [
+  {
+    id: "1",
+    symbol: "BTC",
+    type: "price",
+    condition: "above",
+    targetValue: 70000,
+    currentValue: 67542,
+    isActive: true,
+    createdAt: new Date(Date.now() - 86400000).toISOString(),
+  },
+  {
+    id: "2",
+    symbol: "ETH",
+    type: "volatility",
+    condition: "above",
+    targetValue: 5,
+    currentValue: 3.2,
+    isActive: true,
+    createdAt: new Date(Date.now() - 172800000).toISOString(),
+  },
+  {
+    id: "3",
+    symbol: "SOL",
+    type: "price",
+    condition: "below",
+    targetValue: 150,
+    currentValue: 178.45,
+    isActive: false,
+    createdAt: new Date(Date.now() - 259200000).toISOString(),
+  },
+  {
+    id: "4",
+    symbol: "DOGE",
+    type: "price",
+    condition: "above",
+    targetValue: 0.15,
+    currentValue: 0.1234,
+    isActive: true,
+    createdAt: new Date(Date.now() - 345600000).toISOString(),
+  },
 ];
 
 // Helper functions
@@ -833,6 +990,265 @@ function FearGreedIndex() {
   );
 }
 
+function CryptoNewsFeed() {
+  return (
+    <div className="glass-card rounded-xl p-5 card-lift">
+      <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+        </svg>
+        Aggregated Crypto News
+      </h3>
+      <div className="space-y-3 max-h-[400px] overflow-y-auto">
+        {mockNewsItems.map((news) => (
+          <div
+            key={news.id}
+            className="bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a] hover:border-[#3b82f6]/30 transition-smooth cursor-pointer group"
+          >
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <span className={`text-xs px-2 py-0.5 rounded-full ${
+                news.sentiment === "positive" ? "bg-green-500/20 text-[#10b981]" :
+                news.sentiment === "negative" ? "bg-red-500/20 text-[#ef4444]" :
+                "bg-yellow-500/20 text-[#f59e0b]"
+              }`}>
+                {news.category}
+              </span>
+              <span className="text-[#4b5563] text-xs">{news.timeAgo}</span>
+            </div>
+            <h4 className="text-white text-sm font-medium mb-2 group-hover:text-[#3b82f6] transition-smooth">
+              {news.title}
+            </h4>
+            <div className="flex items-center justify-between">
+              <span className="text-[#6b7280] text-xs">{news.source}</span>
+              <div className="flex items-center gap-1">
+                <span className={`w-2 h-2 rounded-full ${
+                  news.sentiment === "positive" ? "bg-[#10b981]" :
+                  news.sentiment === "negative" ? "bg-[#ef4444]" :
+                  "bg-[#f59e0b]"
+                }`} />
+                <span className="text-xs text-[#6b7280] capitalize">{news.sentiment}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button className="w-full mt-4 py-2 text-sm text-[#3b82f6] hover:text-[#60a5fa] transition-smooth border border-[#3b82f6]/30 rounded-lg hover:bg-[#3b82f6]/10">
+        View All News
+      </button>
+    </div>
+  );
+}
+
+function SocialSentiment() {
+  return (
+    <div className="glass-card rounded-xl p-5 card-lift">
+      <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+        </svg>
+        Social Sentiment Analysis
+      </h3>
+      <div className="space-y-4">
+        {mockSentimentData.map((data) => (
+          <div key={data.platform} className="bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a]">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-white font-medium">{data.platform}</span>
+              <div className="flex items-center gap-2">
+                <span className={`text-lg font-bold ${
+                  data.sentiment >= 70 ? "text-[#10b981]" :
+                  data.sentiment >= 40 ? "text-[#f59e0b]" :
+                  "text-[#ef4444]"
+                }`}>
+                  {data.sentiment}%
+                </span>
+                <span className={`text-xs ${
+                  data.trend === "up" ? "text-[#10b981]" :
+                  data.trend === "down" ? "text-[#ef4444]" :
+                  "text-[#6b7280]"
+                }`}>
+                  {data.trend === "up" ? "↑" : data.trend === "down" ? "↓" : "→"}
+                </span>
+              </div>
+            </div>
+            <div className="h-2 bg-[#1f1f2e] rounded-full overflow-hidden mb-2">
+              <div
+                className={`h-full rounded-full ${
+                  data.sentiment >= 70 ? "bg-gradient-to-r from-green-600 to-green-400" :
+                  data.sentiment >= 40 ? "bg-gradient-to-r from-yellow-600 to-yellow-400" :
+                  "bg-gradient-to-r from-red-600 to-red-400"
+                }`}
+                style={{ width: `${data.sentiment}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-[#6b7280]">{formatNumber(data.volume)} mentions</span>
+              <div className="flex gap-1 flex-wrap justify-end">
+                {data.topKeywords.slice(0, 3).map((keyword) => (
+                  <span key={keyword} className="text-[#3b82f6] bg-[#3b82f6]/10 px-1.5 py-0.5 rounded">
+                    {keyword}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PriceVolatilityAlerts() {
+  const [alerts, setAlerts] = useState<PriceAlert[]>(mockPriceAlerts);
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  const toggleAlert = (id: string) => {
+    setAlerts(alerts.map(alert =>
+      alert.id === id ? { ...alert, isActive: !alert.isActive } : alert
+    ));
+  };
+
+  const deleteAlert = (id: string) => {
+    setAlerts(alerts.filter(alert => alert.id !== id));
+  };
+
+  return (
+    <div className="glass-card rounded-xl p-5 card-lift">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+          <svg className="w-6 h-6 text-[#f59e0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          Price & Volatility Alerts
+        </h3>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="p-2 bg-[#3b82f6]/10 hover:bg-[#3b82f6]/20 rounded-lg text-[#3b82f6] transition-smooth"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+      </div>
+      
+      <div className="space-y-3 max-h-[400px] overflow-y-auto">
+        {alerts.map((alert) => (
+          <div
+            key={alert.id}
+            className={`bg-[#12121a] rounded-lg p-3 border transition-smooth ${
+              alert.isActive ? "border-[#2a2a3a]" : "border-[#1f1f2e] opacity-60"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-white">{alert.symbol}</span>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${
+                  alert.type === "price" ? "bg-blue-500/20 text-[#3b82f6]" :
+                  "bg-purple-500/20 text-[#8b5cf6]"
+                }`}>
+                  {alert.type === "price" ? "Price" : "Volatility"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => toggleAlert(alert.id)}
+                  className={`w-10 h-5 rounded-full transition-smooth relative ${
+                    alert.isActive ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                  }`}
+                >
+                  <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                    alert.isActive ? "left-5" : "left-0.5"
+                  }`} />
+                </button>
+                <button
+                  onClick={() => deleteAlert(alert.id)}
+                  className="p-1 text-[#6b7280] hover:text-[#ef4444] transition-smooth"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-[#6b7280]">
+                {alert.condition === "above" ? ">" : "<"} {alert.type === "price" ? formatPrice(alert.targetValue) : `${alert.targetValue}%`}
+              </span>
+              <span className="text-[#4b5563]">
+                Current: {alert.type === "price" ? formatPrice(alert.currentValue) : `${alert.currentValue}%`}
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 bg-[#1f1f2e] rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full ${
+                  alert.isActive ? "bg-[#3b82f6]" : "bg-[#4b5563]"
+                }`}
+                style={{ width: `${Math.min((alert.currentValue / alert.targetValue) * 100, 100)}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+          <div className="glass-card rounded-xl p-6 max-w-md w-full border border-[#2a2a3a]">
+            <h3 className="text-xl font-semibold text-white mb-4">Add New Alert</h3>
+            <form onSubmit={(e) => { e.preventDefault(); setShowAddModal(false); }}>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-[#6b7280] text-sm mb-1 block">Symbol</label>
+                  <input
+                    type="text"
+                    placeholder="e.g., BTC"
+                    className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white placeholder-[#6b7280] focus:outline-none focus:border-[#3b82f6]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[#6b7280] text-sm mb-1 block">Alert Type</label>
+                  <select className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#3b82f6]">
+                    <option value="price">Price Alert</option>
+                    <option value="volatility">Volatility Alert</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[#6b7280] text-sm mb-1 block">Condition</label>
+                  <select className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#3b82f6]">
+                    <option value="above">Above</option>
+                    <option value="below">Below</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[#6b7280] text-sm mb-1 block">Target Value</label>
+                  <input
+                    type="number"
+                    placeholder="Enter target value"
+                    className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white placeholder-[#6b7280] focus:outline-none focus:border-[#3b82f6]"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-3 mt-6">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="flex-1 px-4 py-2 bg-[#2a2a3a] hover:bg-[#3a3a4a] rounded-lg text-white font-medium transition-smooth"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] rounded-lg text-white font-medium transition-smooth"
+                >
+                  Add Alert
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CryptoDashboard() {
   const [selectedSymbol, setSelectedSymbol] = useState("NASDAQ:AAPL");
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -968,6 +1384,18 @@ export default function CryptoDashboard() {
         {/* Market Overview */}
         <div className="mb-6">
           <MarketOverview />
+        </div>
+
+        {/* New Features Section - News, Sentiment, Alerts */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          {/* Crypto News Feed */}
+          <CryptoNewsFeed />
+          
+          {/* Social Sentiment Analysis */}
+          <SocialSentiment />
+          
+          {/* Price & Volatility Alerts */}
+          <PriceVolatilityAlerts />
         </div>
 
         {/* Additional Info Section */}
