@@ -239,3 +239,62 @@ Upcoming phases:
 | 2026-02-11 | Add PortfolioConnections UI component for adding crypto wallets and broker accounts |
 | 2026-02-11 | Update PortfolioConnections: auto-scan all 11 networks (ETH, BSC, Polygon, Fantom, Avalanche, Solana, Base, Arbitrum, Optimism, PulseChain, Sonic) with DexScreener price fetching |
 | 2026-02-11 | Add Rabby custom network detection to ensure all tokens visible in Rabby are tracked |
+| 2026-02-11 | Document lint error lessons learned - avoid `any` type, unused imports, array bounds |
+
+## Lessons Learned
+
+### Common Lint Errors to Avoid
+
+1. **Avoid `any` type** - Always use proper TypeScript types. Use `unknown` with type guards, or define explicit types for all variables, function parameters, and return values.
+   ```typescript
+   // ❌ Bad
+   const data: any = fetchData();
+   
+   // ✅ Good
+   interface UserData { id: string; name: string; }
+   const data: UserData = fetchData();
+   ```
+
+2. **Remove unused imports** - ESLint will flag `React` imported but unused. Only import what you use.
+   ```typescript
+   // ❌ Bad
+   import React, { useState } from 'react';
+   
+   // ✅ Good (JSX transform handles React automatically in Next.js)
+   import { useState } from 'react';
+   ```
+
+3. **Add array bounds annotations** - When destructuring arrays, annotate array types properly.
+   ```typescript
+   // ❌ Bad
+   const [first] = items;
+   
+   // ✅ Good
+   const items: string[] = [];
+   const [first] = items;
+   ```
+
+4. **Type event handlers properly** - Use proper types for DOM events.
+   ```typescript
+   // ❌ Bad
+   const handleClick = (e) => { ... }
+   
+   // ✅ Good
+   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => { ... }
+   ```
+
+5. **Use explicit return types for complex functions** - Helps catch type mismatches early.
+   ```typescript
+   // ❌ Bad (implicit any return)
+   function processData(data) { ... }
+   
+   // ✅ Good
+   function processData(data: DataInput): OutputType { ... }
+   ```
+
+### Best Practices
+
+- Run `bun lint` before committing to catch issues early
+- Use `bun typecheck` for stricter TypeScript checking
+- Fix lint errors in existing files when working on related features
+- Use ESLint plugin for VS Code for real-time linting
