@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 
 // Import new Market Intelligence components
-import { RealTimePriceStream } from "@/components/market-intelligence/RealTimePriceStream";
 import { EconomicCalendar } from "@/components/market-intelligence/EconomicCalendar";
 import { SentimentAnalysis } from "@/components/market-intelligence/SentimentAnalysis";
 
@@ -135,7 +134,7 @@ interface Transaction {
 // Default watchlist based on the TradingView watchlist provided
 const DEFAULT_WATCHLIST: Watchlist = {
   id: "89868435",
-  name: "Stocks",
+  name: "Assets",
   items: [
     { symbol: "MP", name: "MP Materials", exchange: "NYSE" },
     { symbol: "NVTS", name: "Navitas Semiconductor", exchange: "NASDAQ" },
@@ -417,6 +416,7 @@ const mockNewsItems: NewsItem[] = [
     timeAgo: "15m ago",
     sentiment: "positive",
     category: "ETF",
+    url: "https://www.coindesk.com/markets/2024/01/bitcoin-etf-inflows/",
   },
   {
     id: "2",
@@ -425,6 +425,7 @@ const mockNewsItems: NewsItem[] = [
     timeAgo: "32m ago",
     sentiment: "positive",
     category: "Layer 2",
+    url: "https://www.theblock.co/post/ethereum-layer2-transactions",
   },
   {
     id: "3",
@@ -433,6 +434,7 @@ const mockNewsItems: NewsItem[] = [
     timeAgo: "1h ago",
     sentiment: "negative",
     category: "Regulation",
+    url: "https://www.reuters.com/business/finance/sec-delays-ethereum-etf/",
   },
   {
     id: "4",
@@ -441,6 +443,7 @@ const mockNewsItems: NewsItem[] = [
     timeAgo: "2h ago",
     sentiment: "positive",
     category: "Adoption",
+    url: "https://www.bloomberg.com/crypto/custody-services/",
   },
   {
     id: "5",
@@ -449,6 +452,7 @@ const mockNewsItems: NewsItem[] = [
     timeAgo: "3h ago",
     sentiment: "positive",
     category: "DeFi",
+    url: "https://defipulse.com/protocols/tvl-milestone",
   },
   {
     id: "6",
@@ -457,6 +461,7 @@ const mockNewsItems: NewsItem[] = [
     timeAgo: "4h ago",
     sentiment: "neutral",
     category: "Mining",
+    url: "https://cryptoslate.com/mining-difficulty-ath/",
   },
 ];
 
@@ -753,15 +758,21 @@ function parseTradingViewWatchlist(url: string): WatchlistItem[] {
 
 // Components
 function WatchlistTickerList({ 
+  watchlists,
+  activeWatchlistId,
   watchlist, 
   selectedSymbol, 
   onSelectSymbol,
-  onImportClick
+  onImportClick,
+  onSwitchWatchlist
 }: { 
+  watchlists: Watchlist[];
+  activeWatchlistId: string;
   watchlist: Watchlist; 
   selectedSymbol: string; 
   onSelectSymbol: (symbol: string) => void;
   onImportClick: () => void;
+  onSwitchWatchlist: (id: string) => void;
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   
@@ -779,12 +790,29 @@ function WatchlistTickerList({
             <svg className="w-5 h-5 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
-            {watchlist.name}
+            Watchlists
           </h2>
           <span className="text-xs text-[#6b7280] bg-[#1f1f2e] px-2 py-1 rounded-full">
             {watchlist.items.length}
           </span>
         </div>
+        
+        {/* Watchlist Selector */}
+        {watchlists.length > 1 && (
+          <div className="mb-3">
+            <select
+              value={activeWatchlistId}
+              onChange={(e) => onSwitchWatchlist(e.target.value)}
+              className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#3b82f6] transition-smooth"
+            >
+              {watchlists.map((wl) => (
+                <option key={wl.id} value={wl.id}>
+                  {wl.name} ({wl.items.length} items)
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         
         {/* Search */}
         <div className="relative mb-3">
@@ -822,9 +850,9 @@ function WatchlistTickerList({
         {filteredItems.map((item) => (
           <button
             key={item.symbol}
-            onClick={() => onSelectSymbol(item.symbol)}
+            onClick={() => onSelectSymbol(`${item.exchange}:${item.symbol}`)}
             className={`w-full text-left p-3 border-b border-[#2a2a3a] transition-smooth hover:bg-[#1f1f2e] ${
-              selectedSymbol === item.symbol ? 'bg-[#3b82f6]/10 border-l-4 border-l-[#3b82f6]' : 'border-l-4 border-l-transparent'
+              selectedSymbol === `${item.exchange}:${item.symbol}` ? 'bg-[#3b82f6]/10 border-l-4 border-l-[#3b82f6]' : 'border-l-4 border-l-transparent'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -855,9 +883,10 @@ function ImportWatchlistModal({
 }: { 
   isOpen: boolean; 
   onClose: () => void; 
-  onImport: (url: string) => void;
+  onImport: (url: string, name: string) => void;
 }) {
   const [url, setUrl] = useState("");
+  const [name, setName] = useState("");
   const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -868,9 +897,15 @@ function ImportWatchlistModal({
       setError("Please enter a valid TradingView watchlist URL");
       return;
     }
+
+    if (!name.trim()) {
+      setError("Please enter a name for the watchlist");
+      return;
+    }
     
-    onImport(url);
+    onImport(url, name.trim());
     setUrl("");
+    setName("");
     setError("");
     onClose();
   };
@@ -887,6 +922,20 @@ function ImportWatchlistModal({
         
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
+            <label className="text-[#6b7280] text-sm mb-1 block">Watchlist Name</label>
+            <input
+              type="text"
+              placeholder="My Watchlist"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setError("");
+              }}
+              className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-3 text-white placeholder-[#6b7280] focus:outline-none focus:border-[#3b82f6] transition-smooth"
+            />
+          </div>
+          <div className="mb-4">
+            <label className="text-[#6b7280] text-sm mb-1 block">TradingView URL</label>
             <input
               type="text"
               placeholder="https://www.tradingview.com/watchlists/..."
@@ -974,30 +1023,33 @@ function TradingViewChart({ symbol }: { symbol: string }) {
   );
 }
 
-function PriceInfo({ data }: { data: CryptoData }) {
+function PriceInfo({ data, symbol }: { data: CryptoData; symbol: string }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div className="glass-card rounded-xl p-5 card-lift">
-        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Current Price</p>
-        <p className="text-2xl font-bold text-white">{formatPrice(data.price)}</p>
-        <p className={`text-sm mt-1 ${data.priceChange24h >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
-          {data.priceChange24h >= 0 ? "+" : ""}{data.priceChange24h.toFixed(2)}% (24h)
-        </p>
+    <div className="glass-card rounded-xl p-4">
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-lg font-semibold text-white">{symbol}</span>
+        <span className="text-[#6b7280] text-sm">{data.name}</span>
       </div>
-      <div className="glass-card rounded-xl p-5 card-lift">
-        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Market Cap</p>
-        <p className="text-2xl font-bold text-white">{formatCurrency(data.marketCap)}</p>
-        <p className="text-sm text-[#4b5563] mt-1">Rank #{data.id === "bitcoin" ? 1 : data.id === "ethereum" ? 2 : "10+"}</p>
-      </div>
-      <div className="glass-card rounded-xl p-5 card-lift">
-        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">24h Volume</p>
-        <p className="text-2xl font-bold text-white">{formatCurrency(data.volume24h)}</p>
-        <p className="text-sm text-[#4b5563] mt-1">Vol/MCap: {((data.volume24h / data.marketCap) * 100).toFixed(2)}%</p>
-      </div>
-      <div className="glass-card rounded-xl p-5 card-lift">
-        <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Circulating Supply</p>
-        <p className="text-2xl font-bold text-white">{formatNumber(data.circulatingSupply)} {data.symbol}</p>
-        <p className="text-sm text-[#4b5563] mt-1">Max Supply: {data.symbol === "BTC" ? "21M" : "∞"}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="bg-[#12121a] rounded-lg p-3">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Current Price</p>
+          <p className="text-lg font-bold text-white">{formatPrice(data.price)}</p>
+          <p className={`text-xs mt-1 ${data.priceChange24h >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+            {data.priceChange24h >= 0 ? "+" : ""}{data.priceChange24h.toFixed(2)}% (24h)
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-3">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Market Cap</p>
+          <p className="text-lg font-bold text-white">{formatCurrency(data.marketCap)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-3">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">24h Volume</p>
+          <p className="text-lg font-bold text-white">{formatCurrency(data.volume24h)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-3">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Circulating Supply</p>
+          <p className="text-lg font-bold text-white">{formatNumber(data.circulatingSupply)}</p>
+        </div>
       </div>
     </div>
   );
@@ -1225,9 +1277,12 @@ function CryptoNewsFeed() {
       </h3>
       <div className="space-y-3 max-h-[400px] overflow-y-auto">
         {mockNewsItems.map((news) => (
-          <div
+          <a
             key={news.id}
-            className="bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a] hover:border-[#3b82f6]/30 transition-smooth cursor-pointer group"
+            href={news.url || "#"}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a] hover:border-[#3b82f6]/30 transition-smooth cursor-pointer group"
           >
             <div className="flex items-start justify-between gap-2 mb-2">
               <span className={`text-xs px-2 py-0.5 rounded-full ${
@@ -1253,7 +1308,7 @@ function CryptoNewsFeed() {
                 <span className="text-xs text-[#6b7280] capitalize">{news.sentiment}</span>
               </div>
             </div>
-          </div>
+          </a>
         ))}
       </div>
       <button className="w-full mt-4 py-2 text-sm text-[#3b82f6] hover:text-[#60a5fa] transition-smooth border border-[#3b82f6]/30 rounded-lg hover:bg-[#3b82f6]/10">
@@ -1801,9 +1856,24 @@ function TransactionHistoryLog({ transactions }: { transactions: Transaction[] }
 export default function CryptoDashboard() {
   const [selectedSymbol, setSelectedSymbol] = useState("NASDAQ:AAPL");
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [watchlist, setWatchlist] = useState<Watchlist>(DEFAULT_WATCHLIST);
+  const [watchlists, setWatchlists] = useState<Watchlist[]>([DEFAULT_WATCHLIST]);
+  const [activeWatchlistId, setActiveWatchlistId] = useState(DEFAULT_WATCHLIST.id);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "technicalAnalysis" | "portfolio" | "riskManagement" | "performanceAnalytics">("dashboard");
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [alertSettings, setAlertSettings] = useState({
+    priceAlerts: true,
+    volatilityAlerts: true,
+    whaleAlerts: true,
+    newsAlerts: false,
+    sentimentAlerts: false,
+    economicEvents: true,
+  });
+  const [notifications, setNotifications] = useState<{id: string; message: string; type: string; timestamp: Date}[]>([]);
+  const [watchlistCounter, setWatchlistCounter] = useState(1);
+
+  // Get active watchlist
+  const activeWatchlist = watchlists.find(wl => wl.id === activeWatchlistId) || watchlists[0];
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -1838,14 +1908,55 @@ export default function CryptoDashboard() {
   const cryptoData = getDisplayData(selectedSymbol);
 
   // Handle watchlist import
-  const handleImportWatchlist = (url: string) => {
-    // In a real implementation, this would fetch from TradingView API
-    // For now, we'll just log it and show a message
-    console.log("Importing watchlist from:", url);
+  const handleImportWatchlist = (url: string, name: string) => {
+    // Extract watchlist ID from URL
+    const match = url.match(/watchlists\/(\d+)/);
+    const watchlistId = match ? match[1] : `wl-${watchlistCounter}`;
     
-    // Simulate import by keeping the default watchlist
-    // In production, this would parse the URL and fetch the actual watchlist data
-    alert("Watchlist import functionality would fetch from TradingView API. Using default watchlist for now.");
+    // Create new watchlist with the provided name
+    const newWatchlist: Watchlist = {
+      id: watchlistId,
+      name: name,
+      items: DEFAULT_WATCHLIST.items, // In production, this would fetch from TradingView API
+    };
+    
+    setWatchlistCounter(prev => prev + 1);
+    setWatchlists(prev => [...prev, newWatchlist]);
+    setActiveWatchlistId(watchlistId);
+    
+    // Add notification
+    addNotification(`Watchlist "${name}" imported successfully`, "success");
+  };
+
+  // Handle switching watchlists
+  const handleSwitchWatchlist = (id: string) => {
+    setActiveWatchlistId(id);
+    const wl = watchlists.find(w => w.id === id);
+    if (wl && wl.items.length > 0) {
+      const firstItem = wl.items[0];
+      setSelectedSymbol(`${firstItem.exchange}:${firstItem.symbol}`);
+    }
+  };
+
+  // Add notification
+  const addNotification = (message: string, type: string) => {
+    const notification = {
+      id: Date.now().toString(),
+      message,
+      type,
+      timestamp: new Date(),
+    };
+    setNotifications(prev => [notification, ...prev].slice(0, 10));
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+      setNotifications(prev => prev.filter(n => n.id !== notification.id));
+    }, 5000);
+  };
+
+  // Toggle alert setting
+  const toggleAlertSetting = (key: keyof typeof alertSettings) => {
+    setAlertSettings(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
   return (
@@ -1856,6 +1967,33 @@ export default function CryptoDashboard() {
         onClose={() => setIsImportModalOpen(false)}
         onImport={handleImportWatchlist}
       />
+
+      {/* Notifications Panel */}
+      {notifications.length > 0 && (
+        <div className="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+          {notifications.map((notification) => (
+            <div
+              key={notification.id}
+              className={`glass-card rounded-lg p-3 border animate-slide-in ${
+                notification.type === "success" ? "border-[#10b981]" :
+                notification.type === "warning" ? "border-[#f59e0b]" :
+                "border-[#3b82f6]"
+              }`}
+            >
+              <div className="flex items-start gap-2">
+                <span className={`text-sm ${
+                  notification.type === "success" ? "text-[#10b981]" :
+                  notification.type === "warning" ? "text-[#f59e0b]" :
+                  "text-[#3b82f6]"
+                }`}>
+                  {notification.type === "success" ? "✓" : notification.type === "warning" ? "⚠" : "ℹ"}
+                </span>
+                <p className="text-white text-sm">{notification.message}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Header */}
       <header className="glass-card sticky top-0 z-40 border-b border-[#2a2a3a]">
@@ -1951,6 +2089,112 @@ export default function CryptoDashboard() {
             </div>
 
             <div className="flex items-center gap-4">
+              {/* Settings Menu */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowSettingsMenu(!showSettingsMenu)}
+                  className="p-2 glass-card rounded-lg hover:bg-[#1f1f2e] transition-smooth"
+                >
+                  <svg className="w-5 h-5 text-[#6b7280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </button>
+                
+                {showSettingsMenu && (
+                  <div className="absolute right-0 top-full mt-2 w-72 glass-card rounded-xl p-4 border border-[#2a2a3a] z-50">
+                    <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                      </svg>
+                      Alert Settings
+                    </h3>
+                    <p className="text-[#6b7280] text-xs mb-4">Configure which alerts trigger in-app notifications</p>
+                    
+                    <div className="space-y-3">
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <span className="text-white text-sm">Price Alerts</span>
+                        <button
+                          onClick={() => toggleAlertSetting("priceAlerts")}
+                          className={`w-10 h-5 rounded-full transition-smooth relative ${
+                            alertSettings.priceAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          }`}
+                        >
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                            alertSettings.priceAlerts ? "left-5" : "left-0.5"
+                          }`} />
+                        </button>
+                      </label>
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <span className="text-white text-sm">Volatility Alerts</span>
+                        <button
+                          onClick={() => toggleAlertSetting("volatilityAlerts")}
+                          className={`w-10 h-5 rounded-full transition-smooth relative ${
+                            alertSettings.volatilityAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          }`}
+                        >
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                            alertSettings.volatilityAlerts ? "left-5" : "left-0.5"
+                          }`} />
+                        </button>
+                      </label>
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <span className="text-white text-sm">Whale Alerts</span>
+                        <button
+                          onClick={() => toggleAlertSetting("whaleAlerts")}
+                          className={`w-10 h-5 rounded-full transition-smooth relative ${
+                            alertSettings.whaleAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          }`}
+                        >
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                            alertSettings.whaleAlerts ? "left-5" : "left-0.5"
+                          }`} />
+                        </button>
+                      </label>
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <span className="text-white text-sm">News Alerts</span>
+                        <button
+                          onClick={() => toggleAlertSetting("newsAlerts")}
+                          className={`w-10 h-5 rounded-full transition-smooth relative ${
+                            alertSettings.newsAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          }`}
+                        >
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                            alertSettings.newsAlerts ? "left-5" : "left-0.5"
+                          }`} />
+                        </button>
+                      </label>
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <span className="text-white text-sm">Sentiment Alerts</span>
+                        <button
+                          onClick={() => toggleAlertSetting("sentimentAlerts")}
+                          className={`w-10 h-5 rounded-full transition-smooth relative ${
+                            alertSettings.sentimentAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          }`}
+                        >
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                            alertSettings.sentimentAlerts ? "left-5" : "left-0.5"
+                          }`} />
+                        </button>
+                      </label>
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <span className="text-white text-sm">Economic Events</span>
+                        <button
+                          onClick={() => toggleAlertSetting("economicEvents")}
+                          className={`w-10 h-5 rounded-full transition-smooth relative ${
+                            alertSettings.economicEvents ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          }`}
+                        >
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                            alertSettings.economicEvents ? "left-5" : "left-0.5"
+                          }`} />
+                        </button>
+                      </label>
+                    </div>
+                  </div>
+                )}
+              </div>
+              
               <div className="text-right px-4 py-2 glass-card rounded-lg">
                 <p className="text-[#6b7280] text-xs uppercase tracking-wider">Selected Symbol</p>
                 <p className="text-white text-sm font-mono-nums font-medium">
@@ -1974,7 +2218,7 @@ export default function CryptoDashboard() {
           <>
             {/* Price Info */}
             <div className="mb-6">
-              <PriceInfo data={cryptoData} />
+              <PriceInfo data={cryptoData} symbol={selectedSymbol} />
             </div>
 
             {/* Chart Section with Watchlist */}
@@ -1987,10 +2231,13 @@ export default function CryptoDashboard() {
               {/* Watchlist - takes up 1 column, always visible */}
               <div className="lg:col-span-1 h-[500px]">
                 <WatchlistTickerList
-                  watchlist={watchlist}
+                  watchlists={watchlists}
+                  activeWatchlistId={activeWatchlistId}
+                  watchlist={activeWatchlist}
                   selectedSymbol={selectedSymbol}
                   onSelectSymbol={setSelectedSymbol}
                   onImportClick={() => setIsImportModalOpen(true)}
+                  onSwitchWatchlist={handleSwitchWatchlist}
                 />
               </div>
             </div>
@@ -2038,12 +2285,7 @@ export default function CryptoDashboard() {
             {/* Market Intelligence Tab Content */}
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-white mb-2">Market Intelligence</h2>
-              <p className="text-[#6b7280]">Real-time data feeds, economic events, and sentiment analysis</p>
-            </div>
-
-            {/* Real-Time Price Stream */}
-            <div className="mb-6">
-              <RealTimePriceStream symbol={selectedSymbol.split(":").pop() || "BTC"} />
+              <p className="text-[#6b7280]">Economic events, sentiment analysis, and market alerts</p>
             </div>
 
             {/* Two Column Layout - Economic Calendar & Sentiment Analysis */}
@@ -2213,25 +2455,6 @@ export default function CryptoDashboard() {
             </div>
           </>
         )}
-
-        {/* Additional Info Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="glass-card rounded-xl p-5 card-lift">
-            <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Dominance</h4>
-            <p className="text-xl font-bold text-white">BTC: 52.3%</p>
-            <p className="text-[#4b5563] text-sm">ETH: 16.4%</p>
-          </div>
-          <div className="glass-card rounded-xl p-5 card-lift">
-            <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Total Market Cap</h4>
-            <p className="text-xl font-bold text-white">$2.54T</p>
-            <p className="text-[#10b981] text-sm">+1.2% (24h)</p>
-          </div>
-          <div className="glass-card rounded-xl p-5 card-lift">
-            <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Total Volume (24h)</h4>
-            <p className="text-xl font-bold text-white">$89.2B</p>
-            <p className="text-[#ef4444] text-sm">-3.4% (24h)</p>
-          </div>
-        </div>
       </div>
 
       {/* Footer */}

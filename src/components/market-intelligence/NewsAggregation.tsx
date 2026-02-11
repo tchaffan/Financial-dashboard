@@ -210,9 +210,12 @@ export default function NewsAggregation({ className = '' }: NewsAggregationProps
         ) : (
           <div className="space-y-4">
             {filteredArticles.map((article) => (
-              <div
+              <a
                 key={article.id}
-                className="p-4 bg-gray-700/30 rounded-lg hover:bg-gray-700/50 transition-colors"
+                href={article.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block p-4 bg-gray-700/30 rounded-lg hover:bg-gray-700/50 transition-colors cursor-pointer"
               >
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -226,7 +229,7 @@ export default function NewsAggregation({ className = '' }: NewsAggregationProps
                   </Badge>
                 </div>
 
-                <h4 className="font-medium text-white mb-2">{article.title}</h4>
+                <h4 className="font-medium text-white mb-2 hover:text-blue-400 transition-colors">{article.title}</h4>
                 <p className="text-sm text-gray-400 mb-3">{article.summary}</p>
 
                 <div className="flex items-center justify-between">
@@ -250,7 +253,7 @@ export default function NewsAggregation({ className = '' }: NewsAggregationProps
                     </div>
                   </div>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         )}
