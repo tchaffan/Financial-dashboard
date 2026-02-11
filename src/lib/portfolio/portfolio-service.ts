@@ -1,4 +1,3 @@
-import { db } from "@/db";
 import { portfolioConnections, portfolioPositions } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import {
@@ -11,6 +10,12 @@ import {
   Network,
 } from "./portfolio-types";
 import { fetchCoinGeckoPrice } from "../api/crypto-api";
+
+// Lazy import database to avoid build-time initialization
+const getDb = async () => {
+  const { db } = await import("@/db");
+  return db;
+};
 
 // ============================================================================
 // Portfolio Service
@@ -28,6 +33,7 @@ export class PortfolioService {
     credentials: Record<string, string>,
     network?: Network
   ): Promise<PortfolioConnection> {
+    const db = await getDb();
     const [connection] = await db
       .insert(portfolioConnections)
       .values({
@@ -51,6 +57,7 @@ export class PortfolioService {
    * Get all connections for a user
    */
   static async getConnections(userId: string): Promise<PortfolioConnection[]> {
+    const db = await getDb();
     const connections = await db
       .select()
       .from(portfolioConnections)
@@ -66,6 +73,7 @@ export class PortfolioService {
    * Sync portfolio data from a connection
    */
   static async syncConnection(connectionId: number): Promise<PortfolioPosition[]> {
+    const db = await getDb();
     const [connection] = await db
       .select()
       .from(portfolioConnections)
@@ -155,6 +163,7 @@ export class PortfolioService {
       }
 
       // Save positions to database
+      const db = await getDb();
       for (const position of positions) {
         await db.insert(portfolioPositions).values({
           userId: position.userId,
@@ -216,6 +225,7 @@ export class PortfolioService {
       }
 
       // Save positions to database
+      const db = await getDb();
       for (const position of positions) {
         await db.insert(portfolioPositions).values({
           userId: position.userId,
@@ -244,6 +254,7 @@ export class PortfolioService {
    * Get all positions for a user
    */
   static async getPositions(userId: string): Promise<PortfolioPosition[]> {
+    const db = await getDb();
     const positions = await db
       .select()
       .from(portfolioPositions)
@@ -294,6 +305,7 @@ export class PortfolioService {
    * Delete a connection
    */
   static async deleteConnection(connectionId: number): Promise<void> {
+    const db = await getDb();
     await db
       .delete(portfolioConnections)
       .where(eq(portfolioConnections.id, connectionId));
@@ -310,6 +322,7 @@ export class PortfolioService {
       isEnabled: boolean;
     }>
   ): Promise<void> {
+    const db = await getDb();
     const updateData: any = { ...updates };
     if (updates.credentials) {
       updateData.credentials = JSON.stringify(updates.credentials);

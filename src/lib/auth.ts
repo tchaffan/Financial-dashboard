@@ -1,8 +1,13 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { db } from "@/db";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
+
+// Lazy import database to avoid build-time initialization
+const getDb = async () => {
+  const { db } = await import("@/db");
+  return db;
+};
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -16,6 +21,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (!user.email) return false;
 
       try {
+        const db = await getDb();
         // Check if user exists
         const existingUser = await db
           .select()

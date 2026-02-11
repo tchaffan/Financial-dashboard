@@ -1,6 +1,11 @@
-import { db } from "@/db";
 import { userSettings, chartIndicators, chartDrawings } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
+
+// Lazy import database to avoid build-time initialization
+const getDb = async () => {
+  const { db } = await import("@/db");
+  return db;
+};
 
 // ============================================================================
 // User Settings Service
@@ -11,6 +16,7 @@ export class UserSettingsService {
    * Get a user setting by key
    */
   static async getSetting(userId: string, key: string): Promise<any | null> {
+    const db = await getDb();
     const [setting] = await db
       .select()
       .from(userSettings)
@@ -25,6 +31,7 @@ export class UserSettingsService {
    * Set a user setting
    */
   static async setSetting(userId: string, key: string, value: any): Promise<void> {
+    const db = await getDb();
     const existing = await this.getSetting(userId, key);
 
     if (existing) {
@@ -45,6 +52,7 @@ export class UserSettingsService {
    * Get all user settings
    */
   static async getAllSettings(userId: string): Promise<Record<string, any>> {
+    const db = await getDb();
     const settings = await db
       .select()
       .from(userSettings)
@@ -60,6 +68,7 @@ export class UserSettingsService {
    * Delete a user setting
    */
   static async deleteSetting(userId: string, key: string): Promise<void> {
+    const db = await getDb();
     await db
       .delete(userSettings)
       .where(and(eq(userSettings.userId, userId), eq(userSettings.key, key)));
@@ -86,6 +95,7 @@ export class ChartIndicatorsService {
    * Get all indicators for a user and symbol
    */
   static async getIndicators(userId: string, symbol: string): Promise<ChartIndicator[]> {
+    const db = await getDb();
     const indicators = await db
       .select()
       .from(chartIndicators)
@@ -107,6 +117,7 @@ export class ChartIndicatorsService {
    * Get all indicators for a user across all symbols
    */
   static async getAllIndicators(userId: string): Promise<ChartIndicator[]> {
+    const db = await getDb();
     const indicators = await db
       .select()
       .from(chartIndicators)
@@ -128,6 +139,7 @@ export class ChartIndicatorsService {
    * Add or update an indicator
    */
   static async saveIndicator(indicator: ChartIndicator): Promise<number> {
+    const db = await getDb();
     if (indicator.id) {
       // Update existing indicator
       await db
@@ -164,6 +176,7 @@ export class ChartIndicatorsService {
    * Delete an indicator
    */
   static async deleteIndicator(indicatorId: number): Promise<void> {
+    const db = await getDb();
     await db.delete(chartIndicators).where(eq(chartIndicators.id, indicatorId));
   }
 
@@ -171,6 +184,7 @@ export class ChartIndicatorsService {
    * Toggle indicator enabled state
    */
   static async toggleIndicator(indicatorId: number, isEnabled: boolean): Promise<void> {
+    const db = await getDb();
     await db
       .update(chartIndicators)
       .set({ isEnabled, updatedAt: new Date() })
@@ -181,6 +195,7 @@ export class ChartIndicatorsService {
    * Delete all indicators for a symbol
    */
   static async deleteSymbolIndicators(userId: string, symbol: string): Promise<void> {
+    const db = await getDb();
     await db
       .delete(chartIndicators)
       .where(and(eq(chartIndicators.userId, userId), eq(chartIndicators.symbol, symbol)));
@@ -206,6 +221,7 @@ export class ChartDrawingsService {
    * Get all drawings for a user and symbol
    */
   static async getDrawings(userId: string, symbol: string): Promise<ChartDrawing[]> {
+    const db = await getDb();
     const drawings = await db
       .select()
       .from(chartDrawings)
@@ -226,6 +242,7 @@ export class ChartDrawingsService {
    * Get all drawings for a user across all symbols
    */
   static async getAllDrawings(userId: string): Promise<ChartDrawing[]> {
+    const db = await getDb();
     const drawings = await db
       .select()
       .from(chartDrawings)
@@ -246,6 +263,7 @@ export class ChartDrawingsService {
    * Add or update a drawing
    */
   static async saveDrawing(drawing: ChartDrawing): Promise<number> {
+    const db = await getDb();
     if (drawing.id) {
       // Update existing drawing
       await db
@@ -280,6 +298,7 @@ export class ChartDrawingsService {
    * Delete a drawing
    */
   static async deleteDrawing(drawingId: number): Promise<void> {
+    const db = await getDb();
     await db.delete(chartDrawings).where(eq(chartDrawings.id, drawingId));
   }
 
@@ -287,6 +306,7 @@ export class ChartDrawingsService {
    * Delete all drawings for a symbol
    */
   static async deleteSymbolDrawings(userId: string, symbol: string): Promise<void> {
+    const db = await getDb();
     await db
       .delete(chartDrawings)
       .where(and(eq(chartDrawings.userId, userId), eq(chartDrawings.symbol, symbol)));
@@ -300,6 +320,7 @@ export class ChartDrawingsService {
     await this.deleteSymbolDrawings(userId, symbol);
 
     // Insert new drawings
+    const db = await getDb();
     for (const drawing of drawings) {
       await db.insert(chartDrawings).values({
         userId: drawing.userId,
