@@ -12,6 +12,22 @@ import { MultiTimeframeOverlays } from "@/components/technical-analysis/MultiTim
 import { CustomIndicatorsBuilder } from "@/components/technical-analysis/CustomIndicatorsBuilder";
 import { DrawingToolsToolbar } from "@/components/technical-analysis/DrawingToolsToolbar";
 
+// Import Risk Management components
+import PositionSizingCalculator from "@/components/risk-management/PositionSizingCalculator";
+import RiskRewardRatioTools from "@/components/risk-management/RiskRewardRatioTools";
+import StopLossTakeProfitManager from "@/components/risk-management/StopLossTakeProfitManager";
+import PortfolioRiskMetrics from "@/components/risk-management/PortfolioRiskMetrics";
+import OrderEntry from "@/components/risk-management/OrderEntry";
+import OrderBookDisplay from "@/components/risk-management/OrderBookDisplay";
+import PositionPanel from "@/components/risk-management/PositionPanel";
+import RiskMonitor from "@/components/risk-management/RiskMonitor";
+
+// Import Performance Analytics components
+import TradeJournal from "@/components/performance-analytics/TradeJournal";
+import AttributionAnalysisComponent from "@/components/performance-analytics/AttributionAnalysis";
+import TradeVisualizationComponent from "@/components/performance-analytics/TradeVisualization";
+import PerformanceReports from "@/components/performance-analytics/PerformanceReports";
+
 // Types for our data
 interface CryptoData {
   id: string;
@@ -1784,7 +1800,7 @@ export default function CryptoDashboard() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [watchlist, setWatchlist] = useState<Watchlist>(DEFAULT_WATCHLIST);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "technicalAnalysis" | "portfolio">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "technicalAnalysis" | "portfolio" | "riskManagement" | "performanceAnalytics">("dashboard");
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -1902,6 +1918,32 @@ export default function CryptoDashboard() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
                 </svg>
                 Technical Analysis
+              </button>
+              <button
+                onClick={() => setActiveTab("riskManagement")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                  activeTab === "riskManagement"
+                    ? "bg-[#3b82f6] text-white"
+                    : "text-[#6b7280] hover:text-white"
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Risk Management
+              </button>
+              <button
+                onClick={() => setActiveTab("performanceAnalytics")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                  activeTab === "performanceAnalytics"
+                    ? "bg-[#3b82f6] text-white"
+                    : "text-[#6b7280] hover:text-white"
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Performance
               </button>
             </div>
 
@@ -2082,6 +2124,70 @@ export default function CryptoDashboard() {
                 <p className="text-2xl font-bold text-white">2</p>
                 <p className="text-[#8b5cf6] text-sm">MA Cross, RSI Divergence</p>
               </div>
+            </div>
+          </>
+        ) : activeTab === "riskManagement" ? (
+          <>
+            {/* Risk Management Tab Content */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-white mb-2">Risk Management</h2>
+              <p className="text-[#6b7280]">Position sizing, risk/reward analysis, and portfolio risk monitoring</p>
+            </div>
+
+            {/* Risk Monitor - Always visible at top */}
+            <div className="mb-6">
+              <RiskMonitor />
+            </div>
+
+            {/* Order Entry & Order Book */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <OrderEntry />
+              <OrderBookDisplay symbol={selectedSymbol.split(":").pop() || "BTC"} />
+            </div>
+
+            {/* Position Panel */}
+            <div className="mb-6">
+              <PositionPanel />
+            </div>
+
+            {/* Risk Tools Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <PositionSizingCalculator />
+              <RiskRewardRatioTools />
+            </div>
+
+            {/* Stop-Loss/Take-Profit Manager */}
+            <div className="mb-6">
+              <StopLossTakeProfitManager />
+            </div>
+
+            {/* Portfolio Risk Metrics */}
+            <div className="mb-6">
+              <PortfolioRiskMetrics />
+            </div>
+          </>
+        ) : activeTab === "performanceAnalytics" ? (
+          <>
+            {/* Performance Analytics Tab Content */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-white mb-2">Performance Analytics</h2>
+              <p className="text-[#6b7280]">Trade journal, attribution analysis, and performance reports</p>
+            </div>
+
+            {/* Trade Journal */}
+            <div className="mb-6">
+              <TradeJournal />
+            </div>
+
+            {/* Attribution Analysis & Trade Visualization */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+              <AttributionAnalysisComponent />
+              <TradeVisualizationComponent />
+            </div>
+
+            {/* Performance Reports */}
+            <div className="mb-6">
+              <PerformanceReports />
             </div>
           </>
         ) : (
