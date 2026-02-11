@@ -94,7 +94,7 @@ export interface Indicator {
   id: string;
   name: string;
   type: string;
-  parameters: Record<string, number | string | boolean>;
+  parameters: Record<string, number | string | boolean | undefined>;
   enabled: boolean;
   color: string;
 }
@@ -350,7 +350,7 @@ const createChartSlice = (set: any) => ({
     drawings: [],
     showVolume: true,
     showGrid: true,
-    candleStyle: 'candle',
+    candleStyle: 'candle' as const,
   },
   updateChartSettings: (updates: Partial<ChartSettings>) =>
     set((state: ChartState) => {
@@ -409,7 +409,7 @@ interface UIState {
 const createUISlice = (set: any) => ({
   sidebarOpen: true,
   activeTab: 'dashboard',
-  theme: 'dark',
+  theme: 'dark' as const,
   loading: false,
   error: null,
   setSidebarOpen: (open: boolean) =>
@@ -439,14 +439,14 @@ type StoreState = MarketState & OrdersState & PositionsState & RiskState & Alert
 
 // Create the store
 export const useStore = create<StoreState>()(
-  immer((...a) => ({
-    ...createMarketSlice(...a),
-    ...createOrdersSlice(...a),
-    ...createPositionsSlice(...a, a[1]),
-    ...createRiskSlice(...a),
-    ...createAlertsSlice(...a, a[1]),
-    ...createChartSlice(...a),
-    ...createUISlice(...a),
+  immer((set, get) => ({
+    ...createMarketSlice(set),
+    ...createOrdersSlice(set),
+    ...createPositionsSlice(set, get),
+    ...createRiskSlice(set),
+    ...createAlertsSlice(set, get),
+    ...createChartSlice(set),
+    ...createUISlice(set),
   }))
 );
 

@@ -196,7 +196,7 @@ export default function PostTradeReviewWorkflow({ className = '' }: PostTradeRev
                         </Badge>
                       </div>
                       <div className="text-xs text-gray-400 mt-1">
-                        {formatDateTime(trade.timestamp)}
+                        {formatDateTime(String(trade.timestamp))}
                       </div>
                     </div>
                     <Button

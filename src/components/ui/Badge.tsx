@@ -4,7 +4,7 @@ import React from 'react';
 
 export interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'default' | 'success' | 'danger' | 'warning' | 'info' | 'gray';
+  variant?: 'default' | 'success' | 'danger' | 'warning' | 'info' | 'gray' | 'secondary' | 'primary';
   size?: 'sm' | 'md' | 'lg';
   dot?: boolean;
   className?: string;
@@ -17,6 +17,8 @@ const variantStyles = {
   warning: 'bg-yellow-600 text-white',
   info: 'bg-cyan-600 text-white',
   gray: 'bg-gray-600 text-white',
+  secondary: 'bg-gray-700 text-gray-300',
+  primary: 'bg-blue-600 text-white',
 };
 
 const sizeStyles = {
@@ -32,6 +34,8 @@ const dotColors = {
   warning: 'bg-yellow-400',
   info: 'bg-cyan-400',
   gray: 'bg-gray-400',
+  secondary: 'bg-gray-400',
+  primary: 'bg-blue-400',
 };
 
 export default function Badge({

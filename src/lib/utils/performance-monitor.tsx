@@ -36,7 +36,7 @@ class PerformanceMonitor {
   private initWebVitals() {
     // First Contentful Paint
     this.observePerformanceEntry('paint', (entries) => {
-      entries.forEach((entry) => {
+      entries.getEntries().forEach((entry) => {
         if (entry.name === 'first-contentful-paint') {
           this.webVitals.FCP = entry.startTime;
           this.recordMetric('FCP', entry.startTime);
@@ -109,7 +109,7 @@ class PerformanceMonitor {
   // Generic performance entry observer
   private observePerformanceEntry(
     type: string,
-    callback: (entries: PerformanceEntryList) => void
+    callback: (entries: PerformanceObserverEntryList) => void
   ) {
     if ('PerformanceObserver' in window) {
       try {
@@ -333,7 +333,7 @@ export function getResourceTiming(): PerformanceResourceTiming[] {
 }
 
 // Long task monitoring
-export function observeLongTasks(callback: (entries: PerformanceEntryList) => void) {
+export function observeLongTasks(callback: (entries: PerformanceObserverEntryList) => void) {
   if ('PerformanceObserver' in window) {
     try {
       const observer = new PerformanceObserver(callback);

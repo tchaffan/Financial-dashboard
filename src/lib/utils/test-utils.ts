@@ -1,6 +1,6 @@
 /**
  * Test Utilities
- * 
+ *
  * Helper functions and utilities for testing components and hooks
  */
 
@@ -147,17 +147,23 @@ export const mockLocalStorage = () => {
 
 // Test helpers
 export const expectElementToExist = (element: HTMLElement | null) => {
-  expect(element).not.toBeNull();
+  if (!element) {
+    throw new Error('Element does not exist');
+  }
 };
 
 export const expectElementToHaveText = (element: HTMLElement | null, text: string) => {
   expectElementToExist(element);
-  expect(element?.textContent).toContain(text);
+  if (!element?.textContent?.includes(text)) {
+    throw new Error(`Element does not contain text: ${text}`);
+  }
 };
 
 export const expectElementToHaveClass = (element: HTMLElement | null, className: string) => {
   expectElementToExist(element);
-  expect(element?.classList.contains(className)).toBe(true);
+  if (!element?.classList.contains(className)) {
+    throw new Error(`Element does not have class: ${className}`);
+  }
 };
 
 // Mock API responses

@@ -1,22 +1,29 @@
 /**
  * Bundle Size Optimization Utilities
- * 
+ *
  * Tools and utilities for optimizing bundle size and performance
  */
 
 import React from 'react';
 import dynamic from 'next/dynamic';
 
+// Default loading component
+const DefaultLoading = () => <div className="animate-pulse bg-gray-700 rounded" />;
+
 // Dynamic import helper for code splitting
 export function createDynamicComponent<T extends React.ComponentType<any>>(
-  importFn: () => Promise<{ default: T }>,
+  importFn: () => Promise<any>,
   options?: {
-    loading?: React.ComponentType;
+    loading?: () => React.ReactNode;
     ssr?: boolean;
   }
 ) {
-  return dynamic(importFn, {
-    loading: options?.loading || (() => <div className="animate-pulse bg-gray-700 rounded" />),
+  return dynamic(async () => {
+    const mod = await importFn();
+    // Handle both default and named exports
+    return 'default' in mod ? mod : { default: mod };
+  }, {
+    loading: options?.loading || DefaultLoading,
     ssr: options?.ssr ?? true,
   });
 }
