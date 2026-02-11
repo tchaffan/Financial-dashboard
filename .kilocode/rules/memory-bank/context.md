@@ -99,7 +99,8 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 
 | File/Directory | Purpose | Status |
 |----------------|---------|--------|
-| `src/app/page.tsx` | Main dashboard with 4 tabs | ✅ Updated |
+| `src/app/page.tsx` | Main dashboard with 5 tabs | ✅ Updated |
+| `src/components/portfolio/` | Portfolio connections UI | ✅ New |
 | `src/components/market-intelligence/` | Market intelligence components | ✅ New |
 | `src/components/technical-analysis/` | Technical analysis components | ✅ New |
 | `src/types/market-intelligence.ts` | Market intelligence types | ✅ New |
@@ -111,6 +112,9 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 | `.kilocode/` | AI context & recipes | ✅ Ready |
 
 ## New Components
+
+### Portfolio Components
+- [`PortfolioConnections.tsx`](src/components/portfolio/PortfolioConnections.tsx) - UI for connecting crypto wallets and broker accounts
 
 ### Technical Analysis Components
 - [`MultiTimeframeOverlays.tsx`](src/components/technical-analysis/MultiTimeframeOverlays.tsx) - Higher/lower timeframe trend overlays, divergence signals, S/R levels
@@ -213,3 +217,4 @@ Upcoming phases:
 | 2026-02-10 | Phase 2: Technical Analysis & Charting - Multi-Timeframe Overlays, Custom Indicators Builder, Drawing Tools Toolbar |
 | 2026-02-11 | Phase 6: Authentication, Portfolio Integration & Settings Persistence - Google OAuth, database, portfolio tracking, settings persistence |
 | 2026-02-11 | Fix build: use lazy imports for database to avoid build-time initialization |
+| 2026-02-11 | Add PortfolioConnections UI component for adding crypto wallets and broker accounts |
