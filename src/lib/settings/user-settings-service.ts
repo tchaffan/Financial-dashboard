@@ -1,11 +1,6 @@
 import { userSettings, chartIndicators, chartDrawings } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
-
-// Lazy import database to avoid build-time initialization
-const getDb = async () => {
-  const { db } = await import("@/db");
-  return db;
-};
+import { getDb } from "@/db";
 
 // ============================================================================
 // User Settings Service
@@ -58,7 +53,7 @@ export class UserSettingsService {
       .from(userSettings)
       .where(eq(userSettings.userId, userId));
 
-    return settings.reduce((acc, setting) => {
+    return settings.reduce((acc: Record<string, any>, setting: any) => {
       acc[setting.key] = JSON.parse(setting.value);
       return acc;
     }, {} as Record<string, any>);
@@ -101,7 +96,7 @@ export class ChartIndicatorsService {
       .from(chartIndicators)
       .where(and(eq(chartIndicators.userId, userId), eq(chartIndicators.symbol, symbol)));
 
-    return indicators.map((ind) => ({
+    return indicators.map((ind: any) => ({
       id: ind.id,
       userId: ind.userId,
       symbol: ind.symbol,
@@ -123,7 +118,7 @@ export class ChartIndicatorsService {
       .from(chartIndicators)
       .where(eq(chartIndicators.userId, userId));
 
-    return indicators.map((ind) => ({
+    return indicators.map((ind: any) => ({
       id: ind.id,
       userId: ind.userId,
       symbol: ind.symbol,
@@ -227,7 +222,7 @@ export class ChartDrawingsService {
       .from(chartDrawings)
       .where(and(eq(chartDrawings.userId, userId), eq(chartDrawings.symbol, symbol)));
 
-    return drawings.map((drawing) => ({
+    return drawings.map((drawing: any) => ({
       id: drawing.id,
       userId: drawing.userId,
       symbol: drawing.symbol,
@@ -248,7 +243,7 @@ export class ChartDrawingsService {
       .from(chartDrawings)
       .where(eq(chartDrawings.userId, userId));
 
-    return drawings.map((drawing) => ({
+    return drawings.map((drawing: any) => ({
       id: drawing.id,
       userId: drawing.userId,
       symbol: drawing.symbol,

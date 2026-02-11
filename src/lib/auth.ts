@@ -2,12 +2,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
-
-// Lazy import database to avoid build-time initialization
-const getDb = async () => {
-  const { db } = await import("@/db");
-  return db;
-};
+import { getDb } from "@/db";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [

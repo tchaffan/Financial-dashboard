@@ -10,12 +10,7 @@ import {
   Network,
 } from "./portfolio-types";
 import { fetchCoinGeckoPrice } from "../api/crypto-api";
-
-// Lazy import database to avoid build-time initialization
-const getDb = async () => {
-  const { db } = await import("@/db");
-  return db;
-};
+import { getDb } from "@/db";
 
 // ============================================================================
 // Portfolio Service
@@ -63,7 +58,7 @@ export class PortfolioService {
       .from(portfolioConnections)
       .where(eq(portfolioConnections.userId, userId));
 
-    return connections.map((conn) => ({
+    return connections.map((conn: any) => ({
       ...conn,
       credentials: JSON.parse(conn.credentials) as Record<string, string>,
     })) as PortfolioConnection[];
