@@ -211,3 +211,5 @@ Upcoming phases:
 | Initial | Template created with base setup |
 | 2026-02-10 | Built comprehensive crypto dashboard with TradingView charts, whale alerts, and technical analysis |
 | 2026-02-10 | Phase 2: Technical Analysis & Charting - Multi-Timeframe Overlays, Custom Indicators Builder, Drawing Tools Toolbar |
+| 2026-02-11 | Phase 6: Authentication, Portfolio Integration & Settings Persistence - Google OAuth, database, portfolio tracking, settings persistence |
+| 2026-02-11 | Fix build: use lazy imports for database to avoid build-time initialization |
