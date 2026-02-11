@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 // Import new Market Intelligence components
 import { EconomicCalendar } from "@/components/market-intelligence/EconomicCalendar";
@@ -29,6 +29,20 @@ import PerformanceReports from "@/components/performance-analytics/PerformanceRe
 
 // Import Portfolio components
 import PortfolioConnections from "@/components/portfolio/PortfolioConnections";
+
+// Import chart components
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
+
+// Import portfolio utilities
+import { getStockSector, SECTOR_COLORS, getAvailableYears } from "@/lib/portfolio/portfolio-utils";
+import {
+  generateFiscalWordDocument,
+  generateFiscalExcelDocument,
+  generateTransactionExport,
+  downloadBlob,
+  type PortfolioAssetForExport,
+  type TransactionForExport,
+} from "@/lib/portfolio/export-utils";
 
 // Types for our data
 interface CryptoData {
@@ -116,6 +130,7 @@ interface PortfolioAsset {
   pnlPercent: number;
   allocation: number;
   type: "crypto" | "stock" | "etf";
+  sector?: string;
 }
 
 interface Transaction {
@@ -511,6 +526,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     pnlPercent: 50.09,
     allocation: 45.2,
     type: "crypto",
+    sector: "Crypto",
   },
   {
     id: "2",
@@ -524,6 +540,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     pnlPercent: 23.46,
     allocation: 23.1,
     type: "crypto",
+    sector: "Crypto",
   },
   {
     id: "3",
@@ -537,6 +554,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     pnlPercent: 94.50,
     allocation: 58.5,
     type: "stock",
+    sector: getStockSector("NVDA"),
   },
   {
     id: "4",
@@ -550,6 +568,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     pnlPercent: 30.59,
     allocation: 26.2,
     type: "stock",
+    sector: getStockSector("AAPL"),
   },
   {
     id: "5",
@@ -563,6 +582,7 @@ const mockPortfolioAssets: PortfolioAsset[] = [
     pnlPercent: 87.84,
     allocation: 23.9,
     type: "crypto",
+    sector: "Crypto",
   },
 ];
 
@@ -1853,6 +1873,349 @@ function TransactionHistoryLog({ transactions }: { transactions: Transaction[] }
   );
 }
 
+// Sector Allocation Ring Chart Component
+function SectorAllocationChart({ assets }: { assets: PortfolioAsset[] }) {
+  // Calculate sector allocations
+  const sectorData = useMemo(() => {
+    const sectors: Record<string, number> = {};
+    let totalValue = 0;
+
+    assets.forEach(asset => {
+      const sector = asset.type === "crypto" ? "Crypto" : (asset.sector || getStockSector(asset.symbol));
+      const value = asset.value;
+      totalValue += value;
+      
+      if (sectors[sector]) {
+        sectors[sector] += value;
+      } else {
+        sectors[sector] = value;
+      }
+    });
+
+    return Object.entries(sectors)
+      .map(([name, value]) => ({
+        name,
+        value,
+        percentage: totalValue > 0 ? (value / totalValue) * 100 : 0,
+        color: SECTOR_COLORS[name] || "#9ca3af",
+      }))
+      .sort((a, b) => b.value - a.value);
+  }, [assets]);
+
+  const totalValue = assets.reduce((sum, a) => sum + a.value, 0);
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+        </svg>
+        Sector Allocation
+      </h3>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Ring Chart */}
+        <div className="flex items-center justify-center">
+          <div className="relative w-64 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={sectorData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={2}
+                  dataKey="value"
+                >
+                  {sectorData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip 
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      const data = payload[0];
+                      return (
+                        <div className="bg-[#1a1a2e] border border-[#2a2a3a] rounded-lg p-3 shadow-lg">
+                          <p className="text-white font-medium">{data.name}</p>
+                          <p className="text-[#6b7280] text-sm">{formatCurrency(data.value as number)}</p>
+                          <p className="text-[#6b7280] text-sm">{((data.payload as { percentage: number }).percentage).toFixed(1)}%</p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="text-center">
+                <p className="text-2xl font-bold text-white">{formatCurrency(totalValue)}</p>
+                <p className="text-[#6b7280] text-sm">Total Value</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div className="space-y-3">
+          {sectorData.map((sector, index) => (
+            <div key={index} className="flex items-center justify-between p-3 bg-[#12121a] rounded-lg border border-[#2a2a3a]">
+              <div className="flex items-center gap-3">
+                <div 
+                  className="w-4 h-4 rounded-full" 
+                  style={{ backgroundColor: sector.color }}
+                />
+                <span className="text-white font-medium">{sector.name}</span>
+              </div>
+              <div className="text-right">
+                <p className="text-white font-medium">{formatCurrency(sector.value)}</p>
+                <p className="text-[#6b7280] text-sm">{sector.percentage.toFixed(1)}%</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Transaction Export Component
+function TransactionExportSection({ transactions }: { transactions: Transaction[] }) {
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+  const [exportFormat, setExportFormat] = useState<"excel" | "csv">("excel");
+
+  const filteredTransactions = useMemo(() => {
+    if (!startDate && !endDate) return transactions;
+    
+    return transactions.filter(tx => {
+      const txDate = new Date(tx.date);
+      const start = startDate ? new Date(startDate) : null;
+      const end = endDate ? new Date(endDate) : null;
+      
+      if (start && txDate < start) return false;
+      if (end && txDate > end) return false;
+      return true;
+    });
+  }, [transactions, startDate, endDate]);
+
+  const handleExport = () => {
+    const exportData: TransactionForExport[] = filteredTransactions.map(tx => ({
+      id: tx.id,
+      symbol: tx.symbol,
+      type: tx.type,
+      quantity: tx.quantity,
+      price: tx.price,
+      total: tx.total,
+      date: tx.date,
+      status: tx.status,
+      exchange: tx.exchange,
+      fee: tx.fee,
+    }));
+
+    const blob = generateTransactionExport(exportData, exportFormat);
+    const filename = `transactions_${startDate || 'all'}_${endDate || 'now'}.${exportFormat === 'excel' ? 'xlsx' : 'csv'}`;
+    downloadBlob(blob, filename);
+  };
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Export Transaction History
+      </h3>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div>
+          <label className="block text-[#6b7280] text-sm mb-2">Start Date</label>
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#3b82f6]"
+          />
+        </div>
+        <div>
+          <label className="block text-[#6b7280] text-sm mb-2">End Date</label>
+          <input
+            type="date"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#3b82f6]"
+          />
+        </div>
+        <div>
+          <label className="block text-[#6b7280] text-sm mb-2">Format</label>
+          <select
+            value={exportFormat}
+            onChange={(e) => setExportFormat(e.target.value as "excel" | "csv")}
+            className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#3b82f6]"
+          >
+            <option value="excel">Excel (.xlsx)</option>
+            <option value="csv">CSV (.csv)</option>
+          </select>
+        </div>
+        <div className="flex items-end">
+          <button
+            onClick={handleExport}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[#10b981] hover:bg-[#059669] text-white rounded-lg font-medium transition-smooth"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Export ({filteredTransactions.length} transactions)
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+        <p className="text-[#6b7280] text-sm">
+          Selected period: {startDate || "Beginning"} to {endDate || "Now"}
+        </p>
+        <p className="text-[#6b7280] text-sm">
+          Total transactions in selection: {filteredTransactions.length}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// Fiscal Report Section
+function FiscalReportSection({ assets, transactions }: { assets: PortfolioAsset[]; transactions: Transaction[] }) {
+  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear() - 1);
+  const availableYears = useMemo(() => getAvailableYears(transactions), [transactions]);
+
+  const handleGenerateWord = async () => {
+    const totalValue = assets.reduce((sum, a) => sum + a.value, 0);
+    const totalCost = assets.reduce((sum, a) => sum + (a.avgBuyPrice * a.quantity), 0);
+    const totalPnl = totalValue - totalCost;
+    const totalPnlPercent = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
+
+    const exportAssets: PortfolioAssetForExport[] = assets.map(a => ({
+      symbol: a.symbol,
+      name: a.name,
+      type: a.type,
+      quantity: a.quantity,
+      avgBuyPrice: a.avgBuyPrice,
+      currentPrice: a.currentPrice,
+      value: a.value,
+      pnl: a.pnl,
+      pnlPercent: a.pnlPercent,
+      sector: a.sector || (a.type === "crypto" ? "Crypto" : getStockSector(a.symbol)),
+    }));
+
+    const blob = await generateFiscalWordDocument({
+      year: selectedYear,
+      valuationDate: new Date(selectedYear, 11, 31), // Dec 31
+      totalValue,
+      totalCost,
+      totalPnl,
+      totalPnlPercent,
+      assets: exportAssets,
+    });
+
+    downloadBlob(blob, `fiscal_report_${selectedYear}.docx`);
+  };
+
+  const handleGenerateExcel = () => {
+    const totalValue = assets.reduce((sum, a) => sum + a.value, 0);
+    const totalCost = assets.reduce((sum, a) => sum + (a.avgBuyPrice * a.quantity), 0);
+    const totalPnl = totalValue - totalCost;
+    const totalPnlPercent = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
+
+    const exportAssets: PortfolioAssetForExport[] = assets.map(a => ({
+      symbol: a.symbol,
+      name: a.name,
+      type: a.type,
+      quantity: a.quantity,
+      avgBuyPrice: a.avgBuyPrice,
+      currentPrice: a.currentPrice,
+      value: a.value,
+      pnl: a.pnl,
+      pnlPercent: a.pnlPercent,
+      sector: a.sector || (a.type === "crypto" ? "Crypto" : getStockSector(a.symbol)),
+    }));
+
+    const blob = generateFiscalExcelDocument({
+      year: selectedYear,
+      valuationDate: new Date(selectedYear, 11, 31), // Dec 31
+      totalValue,
+      totalCost,
+      totalPnl,
+      totalPnlPercent,
+      assets: exportAssets,
+    });
+
+    downloadBlob(blob, `fiscal_report_${selectedYear}.xlsx`);
+  };
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#f59e0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Fiscal Report Generator
+      </h3>
+
+      <p className="text-[#6b7280] mb-6">
+        Generate end-of-year valuation reports for tax and record-keeping purposes. 
+        Reports include December 31st valuation for the whole portfolio and each individual asset.
+      </p>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div>
+          <label className="block text-[#6b7280] text-sm mb-2">Select Year</label>
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+            className="w-full bg-[#12121a] border border-[#2a2a3a] rounded-lg px-4 py-2 text-white focus:outline-none focus:border-[#3b82f6]"
+          >
+            {availableYears.map(year => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-end">
+          <button
+            onClick={handleGenerateWord}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-lg font-medium transition-smooth"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Generate Word Document
+          </button>
+        </div>
+        <div className="flex items-end">
+          <button
+            onClick={handleGenerateExcel}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[#10b981] hover:bg-[#059669] text-white rounded-lg font-medium transition-smooth"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Generate Excel Document
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+        <p className="text-[#6b7280] text-sm">
+          Report will include valuation as of <span className="text-white font-medium">December 31, {selectedYear}</span>
+        </p>
+        <p className="text-[#6b7280] text-sm mt-1">
+          Assets to be included: <span className="text-white font-medium">{assets.length}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function CryptoDashboard() {
   const [selectedSymbol, setSelectedSymbol] = useState("NASDAQ:AAPL");
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -2439,19 +2802,43 @@ export default function CryptoDashboard() {
           <>
             {/* Portfolio Tab Content */}
             <div className="mb-6">
+              <h2 className="text-2xl font-bold text-white mb-2">Portfolio</h2>
+              <p className="text-[#6b7280]">Manage your connected accounts, view holdings, and generate reports</p>
+            </div>
+
+            {/* Portfolio Connections */}
+            <div className="mb-6">
               <PortfolioConnections />
             </div>
 
+            {/* Asset Allocation Overview */}
             <div className="mb-6">
               <AssetAllocationOverview assets={mockPortfolioAssets} />
             </div>
 
+            {/* Sector Allocation Ring Chart */}
+            <div className="mb-6">
+              <SectorAllocationChart assets={mockPortfolioAssets} />
+            </div>
+
+            {/* P&L Performance Metrics */}
             <div className="mb-6">
               <PnLPerformanceMetrics assets={mockPortfolioAssets} />
             </div>
 
+            {/* Transaction History */}
             <div className="mb-6">
               <TransactionHistoryLog transactions={mockTransactions} />
+            </div>
+
+            {/* Transaction Export Section */}
+            <div className="mb-6">
+              <TransactionExportSection transactions={mockTransactions} />
+            </div>
+
+            {/* Fiscal Report Section */}
+            <div className="mb-6">
+              <FiscalReportSection assets={mockPortfolioAssets} transactions={mockTransactions} />
             </div>
           </>
         )}
