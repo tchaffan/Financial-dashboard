@@ -12,7 +12,8 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 - [x] Added database with Drizzle ORM + SQLite for user data persistence
 - [x] Implemented Google OAuth authentication with NextAuth.js
 - [x] Created user settings persistence for indicators and chart drawings
-- [x] Added crypto wallet integration (multi-network: ETH, BTC, SOL, Polygon, Arbitrum, Optimism, BSC, Avalanche)
+- [x] Added crypto wallet integration with automatic multi-network scanning (ETH, BSC, Polygon, Fantom, Avalanche, Solana, Base, Arbitrum, Optimism, PulseChain, Sonic)
+- [x] Added DexScreener API integration for real-time token price fetching
 - [x] Added Trading212 API integration for stock portfolio
 - [x] Added other standard broker API integrations (Binance, Coinbase, Kraken, Interactive Brokers, Alpaca, DEGIRO, eToro, Tastytrade, Webull)
 - [x] Created portfolio aggregation system with summary and positions tracking
@@ -114,7 +115,7 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 ## New Components
 
 ### Portfolio Components
-- [`PortfolioConnections.tsx`](src/components/portfolio/PortfolioConnections.tsx) - UI for connecting crypto wallets and broker accounts
+- [`PortfolioConnections.tsx`](src/components/portfolio/PortfolioConnections.tsx) - UI for connecting crypto wallets and broker accounts with automatic multi-network scanning and DexScreener price integration
 
 ### Technical Analysis Components
 - [`MultiTimeframeOverlays.tsx`](src/components/technical-analysis/MultiTimeframeOverlays.tsx) - Higher/lower timeframe trend overlays, divergence signals, S/R levels
@@ -126,7 +127,21 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 - [`EconomicCalendar.tsx`](src/components/market-intelligence/EconomicCalendar.tsx) - Economic events with impact scoring
 - [`SentimentAnalysis.tsx`](src/components/market-intelligence/SentimentAnalysis.tsx) - Multi-platform sentiment analysis
 
-## Current Focus
+## Supported Networks (Auto-Scanned)
+
+| Network | Chain ID | Native Token | RPC URL |
+|---------|----------|--------------|---------|
+| Ethereum | 1 | ETH | eth.llamarpc.com |
+| BNB Smart Chain | 56 | BNB | bsc.llamarpc.com |
+| Polygon | 137 | MATIC | polygon.llamarpc.com |
+| Fantom | 250 | FTM | fantom.llamarpc.com |
+| Avalanche | 43114 | AVAX | avalanche.llamarpc.com |
+| Solana | -1 | SOL | api.mainnet-beta.solana.com |
+| Base | 8453 | ETH | base.llamarpc.com |
+| Arbitrum | 42161 | ETH | arbitrum.llamarpc.com |
+| Optimism | 10 | ETH | optimism.llamarpc.com |
+| PulseChain | 369 | PLS | rpc.pulsechain.com |
+| Sonic | 146 | S | rpc.soniclabs.com |
 
 Moving to Phase 3: Risk Management & Execution
 
@@ -218,3 +233,4 @@ Upcoming phases:
 | 2026-02-11 | Phase 6: Authentication, Portfolio Integration & Settings Persistence - Google OAuth, database, portfolio tracking, settings persistence |
 | 2026-02-11 | Fix build: use lazy imports for database to avoid build-time initialization |
 | 2026-02-11 | Add PortfolioConnections UI component for adding crypto wallets and broker accounts |
+| 2026-02-11 | Update PortfolioConnections: auto-scan all 11 networks (ETH, BSC, Polygon, Fantom, Avalanche, Solana, Base, Arbitrum, Optimism, PulseChain, Sonic) with DexScreener price fetching |
