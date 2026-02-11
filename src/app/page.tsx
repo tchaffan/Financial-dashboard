@@ -28,6 +28,9 @@ import AttributionAnalysisComponent from "@/components/performance-analytics/Att
 import TradeVisualizationComponent from "@/components/performance-analytics/TradeVisualization";
 import PerformanceReports from "@/components/performance-analytics/PerformanceReports";
 
+// Import Portfolio components
+import PortfolioConnections from "@/components/portfolio/PortfolioConnections";
+
 // Types for our data
 interface CryptoData {
   id: string;
@@ -2193,6 +2196,10 @@ export default function CryptoDashboard() {
         ) : (
           <>
             {/* Portfolio Tab Content */}
+            <div className="mb-6">
+              <PortfolioConnections />
+            </div>
+
             <div className="mb-6">
               <AssetAllocationOverview assets={mockPortfolioAssets} />
             </div>
