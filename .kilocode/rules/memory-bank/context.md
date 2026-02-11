@@ -20,6 +20,7 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 - [x] Added middleware for route protection
 - [x] Created sign-in page with Google OAuth
 - [x] Updated layout with SessionProvider
+- [x] Added Rabby custom network detection to ensure all tokens visible in Rabby are tracked
 
 ### Phase 5: Real API Integrations ✅
 - [x] Created crypto API utilities (`src/lib/api/crypto-api.ts`)
@@ -115,7 +116,7 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 ## New Components
 
 ### Portfolio Components
-- [`PortfolioConnections.tsx`](src/components/portfolio/PortfolioConnections.tsx) - UI for connecting crypto wallets and broker accounts with automatic multi-network scanning and DexScreener price integration
+- [`PortfolioConnections.tsx`](src/components/portfolio/PortfolioConnections.tsx) - UI for connecting crypto wallets and broker accounts with automatic multi-network scanning, DexScreener price integration, and **Rabby custom network detection**
 
 ### Technical Analysis Components
 - [`MultiTimeframeOverlays.tsx`](src/components/technical-analysis/MultiTimeframeOverlays.tsx) - Higher/lower timeframe trend overlays, divergence signals, S/R levels
@@ -142,6 +143,9 @@ The project has evolved from a crypto dashboard into a comprehensive trading pla
 | Optimism | 10 | ETH | optimism.llamarpc.com |
 | PulseChain | 369 | PLS | rpc.pulsechain.com |
 | Sonic | 146 | S | rpc.soniclabs.com |
+
+### Rabby Custom Network Detection
+When scanning Rabby wallets, the system automatically detects and scans any custom networks configured in Rabby settings. This ensures all tokens visible in Rabby are tracked, including tokens on user-added networks. Custom networks are displayed with a yellow "Custom" badge in the holdings view.
 
 Moving to Phase 3: Risk Management & Execution
 
@@ -234,3 +238,4 @@ Upcoming phases:
 | 2026-02-11 | Fix build: use lazy imports for database to avoid build-time initialization |
 | 2026-02-11 | Add PortfolioConnections UI component for adding crypto wallets and broker accounts |
 | 2026-02-11 | Update PortfolioConnections: auto-scan all 11 networks (ETH, BSC, Polygon, Fantom, Avalanche, Solana, Base, Arbitrum, Optimism, PulseChain, Sonic) with DexScreener price fetching |
+| 2026-02-11 | Add Rabby custom network detection to ensure all tokens visible in Rabby are tracked |

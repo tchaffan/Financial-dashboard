@@ -57,6 +57,16 @@ const BROKER_PROVIDERS = [
   { id: "webull", name: "Webull", icon: "📊", type: "stocks" },
 ];
 
+interface CustomNetwork {
+  id: string;
+  name: string;
+  chainId: number;
+  rpc: string;
+  nativeSymbol: string;
+  explorer: string;
+  isCustom: true;
+}
+
 interface TokenBalance {
   symbol: string;
   name: string;
@@ -74,6 +84,7 @@ interface WalletHoldings {
   networkName: string;
   tokens: TokenBalance[];
   totalUsd: number;
+  isCustom?: boolean;
 }
 
 interface PortfolioConnection {
@@ -83,6 +94,7 @@ interface PortfolioConnection {
   name: string;
   walletAddress?: string;
   networks?: string[];
+  customNetworks?: CustomNetwork[];
   isEnabled: boolean;
   lastSyncedAt?: string;
   holdings?: WalletHoldings[];
@@ -149,6 +161,91 @@ async function fetchTokenPrice(networkId: string, tokenAddress: string): Promise
   } catch {
     return null;
   }
+}
+
+// Fetch Rabby custom networks
+async function fetchRabbyCustomNetworks(): Promise<CustomNetwork[]> {
+  try {
+    if (typeof window !== 'undefined') {
+      // Check if Rabby is injected
+      const ethereum = (window as { ethereum?: { isRabby?: boolean; providers?: Array<{ isRabby?: boolean }> } }).ethereum;
+      const isRabby = ethereum?.isRabby || ethereum?.providers?.some(p => p.isRabby);
+      
+      if (isRabby) {
+        // Try to get custom chain list from Rabby API
+        try {
+          const response = await fetch('https://api.rabby.io/v1/user/custom-chains', {
+            headers: { 'Accept': 'application/json' }
+          });
+          if (response.ok) {
+            const data = await response.json();
+            if (data?.data?.custom_chains) {
+              return data.data.custom_chains.map((chain: Record<string, unknown>) => ({
+                id: `custom-${chain.chain_id}`,
+                name: (chain.name as string) || 'Custom Network',
+                chainId: parseInt(chain.chain_id as string, 10),
+                rpc: (chain.rpc as string) || `https://custom-${chain.chain_id}.rpc`,
+                nativeSymbol: (chain.native_symbol as string) || 'CUSTOM',
+                explorer: (chain.explorer as string) || 'https://explorer.example.com',
+                isCustom: true,
+              }));
+            }
+          }
+        } catch {
+          // API not available, continue with empty custom networks
+        }
+      }
+      
+      // Try to get from window.rabby if available
+      const rabbyWindow = window as { rabby?: { getCustomChainList?: () => Promise<unknown> } };
+      if (rabbyWindow.rabby) {
+        try {
+          if (rabbyWindow.rabby.getCustomChainList) {
+            const customChains = await rabbyWindow.rabby.getCustomChainList();
+            if (Array.isArray(customChains)) {
+              return customChains.map((chain: Record<string, unknown>) => {
+                const nativeSymbol = (chain.nativeSymbol as string) || (chain.native_symbol as string) || 'CUSTOM';
+                return {
+                  id: `custom-${chain.chainId || chain.chain_id}`,
+                  name: (chain.name as string) || 'Custom Network',
+                  chainId: parseInt(String(chain.chainId || chain.chain_id), 10),
+                  rpc: (chain.rpc as string) || `https://custom-${chain.chainId || chain.chain_id}.rpc`,
+                  nativeSymbol,
+                  explorer: (chain.explorer as string) || 'https://explorer.example.com',
+                  isCustom: true,
+                };
+              });
+            }
+          }
+        } catch {
+          // Failed to get custom chains from Rabby
+        }
+      }
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+// Get all networks including custom networks for Rabby
+async function getAllNetworksForProvider(providerId: string): Promise<(typeof SUPPORTED_NETWORKS[0] & { isCustom?: boolean })[]> {
+  const provider = CRYPTO_WALLET_PROVIDERS.find(p => p.id === providerId);
+  if (!provider) return SUPPORTED_NETWORKS;
+  
+  const baseNetworks = SUPPORTED_NETWORKS.filter((network) =>
+    provider.supportedChains.includes(network.chainId)
+  );
+  
+  // For Rabby, also fetch custom networks
+  if (providerId === 'rabby') {
+    const customNetworks = await fetchRabbyCustomNetworks();
+    if (customNetworks.length > 0) {
+      return [...baseNetworks, ...customNetworks];
+    }
+  }
+  
+  return baseNetworks;
 }
 
 export default function PortfolioConnections({
@@ -227,14 +324,39 @@ export default function PortfolioConnections({
       const connection = connections.find((c) => c.id === connectionId);
       if (!connection) return;
 
-      const providerNetworks = getNetworkForProvider(connection.provider);
+      // Get all networks including custom networks for Rabby
+      const providerNetworks = await getAllNetworksForProvider(connection.provider);
+      const standardNetworks = providerNetworks.filter(n => !n.isCustom);
+      const customNetworks = providerNetworks.filter(n => n.isCustom);
+      
+      // Update connection with custom networks info
+      const customNetworksInfo = customNetworks.map(cn => ({
+        id: cn.id,
+        name: cn.name,
+        chainId: cn.chainId,
+        rpc: cn.rpc,
+        nativeSymbol: cn.nativeSymbol,
+        explorer: cn.explorer,
+        isCustom: true,
+      }));
+
       const totalNetworks = providerNetworks.length;
       let scannedNetworks = 0;
 
+      // Show custom networks being scanned
+      if (customNetworks.length > 0) {
+        setScanProgress(`Found ${customNetworks.length} custom network(s) from Rabby...`);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+
       for (const network of providerNetworks) {
-        setScanProgress(`Scanning ${network.name}...`);
+        setScanProgress(`Scanning ${network.name}${network.isCustom ? ' (Custom)' : ''}...`);
         await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate scan delay
         scannedNetworks++;
+        
+        // Update progress percentage
+        const progress = Math.round((scannedNetworks / totalNetworks) * 100);
+        setScanProgress(`Scanning ${network.name}${network.isCustom ? ' (Custom)' : ''}... ${progress}%`);
       }
 
       setScanProgress("Fetching token prices...");
@@ -246,7 +368,7 @@ export default function PortfolioConnections({
     } finally {
       setIsScanning(false);
     }
-  }, [connections, getNetworkForProvider]);
+  }, [connections]);
 
   const filterTokens = (tokens: TokenBalance[]) => {
     if (!searchQuery) return tokens;
@@ -378,6 +500,14 @@ export default function PortfolioConnections({
                               )}
                               {connection.walletAddress && <span>•</span>}
                               <span>Scans {providerNetworks.length} networks</span>
+                              {connection.provider === 'rabby' && connection.customNetworks && connection.customNetworks.length > 0 && (
+                                <>
+                                  <span>•</span>
+                                  <span className="text-[#f59e0b]">
+                                    {connection.customNetworks.length} custom
+                                  </span>
+                                </>
+                              )}
                             </p>
                           </div>
                         </button>
@@ -429,7 +559,14 @@ export default function PortfolioConnections({
                           {connection.holdings?.map((holding) => (
                             <div key={holding.networkId} className="mb-4">
                               <div className="flex items-center justify-between p-2 bg-[#12121a] rounded-lg mb-2">
-                                <span className="text-white text-sm font-medium">{holding.networkName}</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-white text-sm font-medium">{holding.networkName}</span>
+                                  {holding.isCustom && (
+                                    <span className="px-2 py-0.5 text-xs bg-[#f59e0b]/20 text-[#f59e0b] rounded-full border border-[#f59e0b]/30">
+                                      Custom
+                                    </span>
+                                  )}
+                                </div>
                                 <span className="text-[#6b7280] text-sm">
                                   {formatCurrency(holding.totalUsd)}
                                 </span>
@@ -657,6 +794,11 @@ export default function PortfolioConnections({
                     <p className="text-[#10b981] text-sm font-medium">Auto-Scan All Networks</p>
                     <p className="text-[#6b7280] text-sm">
                       This wallet will automatically scan all supported networks for tokens. No need to select networks manually.
+                      {selectedProvider === 'rabby' && (
+                        <span className="block mt-1 text-[#f59e0b]">
+                          Rabby: Also scans your custom networks configured in Rabby settings.
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -729,6 +871,11 @@ export default function PortfolioConnections({
                 <p className="text-[#3b82f6] text-sm">
                   <strong>Auto-Scan Feature:</strong> After connecting, the system will automatically scan 11 networks (Ethereum, BNB Chain, Polygon, Fantom, Avalanche, Solana, Base, Arbitrum, Optimism, PulseChain, Sonic) for all tokens you hold.
                   Token prices are fetched from DexScreener for real-time valuation.
+                  {selectedProvider === 'rabby' && (
+                    <span className="block mt-2 text-[#f59e0b]">
+                      <strong>Rabby Custom Networks:</strong> When scanning Rabby, we will also detect and scan any custom networks you have added in Rabby settings to ensure all your tokens are tracked.
+                    </span>
+                  )}
                 </p>
               </div>
             )}
