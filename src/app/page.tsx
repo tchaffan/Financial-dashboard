@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useMemo } from "react";
 
+// Import theme toggle
+import { ThemeToggle } from "@/components/ThemeToggle";
+
 // Import new Market Intelligence components
 import { EconomicCalendar } from "@/components/market-intelligence/EconomicCalendar";
 import { SentimentAnalysis } from "@/components/market-intelligence/SentimentAnalysis";
@@ -2780,24 +2783,24 @@ export default function CryptoDashboard() {
       )}
 
       {/* Header */}
-      <header className="glass-card sticky top-0 z-40 border-b border-[#2a2a3a]">
+      <header className="card sticky top-0 z-40 border-b border-[var(--border)]">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <h1 className="text-2xl font-bold gradient-text tracking-tight">
                 Trading Dashboard
               </h1>
-              <p className="text-[#6b7280] text-sm">Real-time market tracking & analysis</p>
+              <p className="text-[var(--text-muted)] text-sm">Real-time market tracking & analysis</p>
             </div>
             
             {/* Tab Navigation */}
-            <div className="flex items-center gap-2 bg-[#12121a] rounded-lg p-1 border border-[#2a2a3a]">
+            <div className="flex items-center gap-2 bg-[var(--background)] rounded-lg p-1 border border-[var(--border)]">
               <button
                 onClick={() => setActiveTab("dashboard")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
                   activeTab === "dashboard"
-                    ? "bg-[#3b82f6] text-white"
-                    : "text-[#6b7280] hover:text-white"
+                    ? "bg-[var(--accent-blue)] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2807,10 +2810,10 @@ export default function CryptoDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("marketIntelligence")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
                   activeTab === "marketIntelligence"
-                    ? "bg-[#3b82f6] text-white"
-                    : "text-[#6b7280] hover:text-white"
+                    ? "bg-[var(--accent-blue)] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2820,10 +2823,10 @@ export default function CryptoDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("portfolio")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
                   activeTab === "portfolio"
-                    ? "bg-[#3b82f6] text-white"
-                    : "text-[#6b7280] hover:text-white"
+                    ? "bg-[var(--accent-blue)] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2833,10 +2836,10 @@ export default function CryptoDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("riskManagement")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
                   activeTab === "riskManagement"
-                    ? "bg-[#3b82f6] text-white"
-                    : "text-[#6b7280] hover:text-white"
+                    ? "bg-[var(--accent-blue)] text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2847,103 +2850,106 @@ export default function CryptoDashboard() {
             </div>
 
             <div className="flex items-center gap-4">
+              {/* Theme Toggle */}
+              <ThemeToggle />
+              
               {/* Settings Menu */}
               <div className="relative">
                 <button
                   onClick={() => setShowSettingsMenu(!showSettingsMenu)}
-                  className="p-2 glass-card rounded-lg hover:bg-[#1f1f2e] transition-smooth"
+                  className="p-2 card rounded-lg hover:bg-[var(--surface-hover)] transition-all"
                 >
-                  <svg className="w-5 h-5 text-[#6b7280]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                 </button>
                 
                 {showSettingsMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-72 glass-card rounded-xl p-4 border border-[#2a2a3a] z-50">
-                    <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                  <div className="absolute right-0 top-full mt-2 w-72 card rounded-xl p-4 border border-[var(--border)] z-50">
+                    <h3 className="text-[var(--text-primary)] font-semibold mb-3 flex items-center gap-2">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                       </svg>
                       Alert Settings
                     </h3>
-                    <p className="text-[#6b7280] text-xs mb-4">Configure which alerts trigger in-app notifications</p>
+                    <p className="text-[var(--text-muted)] text-xs mb-4">Configure which alerts trigger in-app notifications</p>
                     
                     <div className="space-y-3">
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-white text-sm">Price Alerts</span>
+                        <span className="text-[var(--text-primary)] text-sm">Price Alerts</span>
                         <button
                           onClick={() => toggleAlertSetting("priceAlerts")}
-                          className={`w-10 h-5 rounded-full transition-smooth relative ${
-                            alertSettings.priceAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          className={`w-10 h-5 rounded-full transition-all relative ${
+                            alertSettings.priceAlerts ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
                           }`}
                         >
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
                             alertSettings.priceAlerts ? "left-5" : "left-0.5"
                           }`} />
                         </button>
                       </label>
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-white text-sm">Volatility Alerts</span>
+                        <span className="text-[var(--text-primary)] text-sm">Volatility Alerts</span>
                         <button
                           onClick={() => toggleAlertSetting("volatilityAlerts")}
-                          className={`w-10 h-5 rounded-full transition-smooth relative ${
-                            alertSettings.volatilityAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          className={`w-10 h-5 rounded-full transition-all relative ${
+                            alertSettings.volatilityAlerts ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
                           }`}
                         >
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
                             alertSettings.volatilityAlerts ? "left-5" : "left-0.5"
                           }`} />
                         </button>
                       </label>
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-white text-sm">Whale Alerts</span>
+                        <span className="text-[var(--text-primary)] text-sm">Whale Alerts</span>
                         <button
                           onClick={() => toggleAlertSetting("whaleAlerts")}
-                          className={`w-10 h-5 rounded-full transition-smooth relative ${
-                            alertSettings.whaleAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          className={`w-10 h-5 rounded-full transition-all relative ${
+                            alertSettings.whaleAlerts ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
                           }`}
                         >
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
                             alertSettings.whaleAlerts ? "left-5" : "left-0.5"
                           }`} />
                         </button>
                       </label>
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-white text-sm">News Alerts</span>
+                        <span className="text-[var(--text-primary)] text-sm">News Alerts</span>
                         <button
                           onClick={() => toggleAlertSetting("newsAlerts")}
-                          className={`w-10 h-5 rounded-full transition-smooth relative ${
-                            alertSettings.newsAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          className={`w-10 h-5 rounded-full transition-all relative ${
+                            alertSettings.newsAlerts ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
                           }`}
                         >
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
                             alertSettings.newsAlerts ? "left-5" : "left-0.5"
                           }`} />
                         </button>
                       </label>
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-white text-sm">Sentiment Alerts</span>
+                        <span className="text-[var(--text-primary)] text-sm">Sentiment Alerts</span>
                         <button
                           onClick={() => toggleAlertSetting("sentimentAlerts")}
-                          className={`w-10 h-5 rounded-full transition-smooth relative ${
-                            alertSettings.sentimentAlerts ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          className={`w-10 h-5 rounded-full transition-all relative ${
+                            alertSettings.sentimentAlerts ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
                           }`}
                         >
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
                             alertSettings.sentimentAlerts ? "left-5" : "left-0.5"
                           }`} />
                         </button>
                       </label>
                       <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-white text-sm">Economic Events</span>
+                        <span className="text-[var(--text-primary)] text-sm">Economic Events</span>
                         <button
                           onClick={() => toggleAlertSetting("economicEvents")}
-                          className={`w-10 h-5 rounded-full transition-smooth relative ${
-                            alertSettings.economicEvents ? "bg-[#3b82f6]" : "bg-[#2a2a3a]"
+                          className={`w-10 h-5 rounded-full transition-all relative ${
+                            alertSettings.economicEvents ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
                           }`}
                         >
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-smooth ${
+                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
                             alertSettings.economicEvents ? "left-5" : "left-0.5"
                           }`} />
                         </button>
@@ -2953,15 +2959,15 @@ export default function CryptoDashboard() {
                 )}
               </div>
               
-              <div className="text-right px-4 py-2 glass-card rounded-lg">
-                <p className="text-[#6b7280] text-xs uppercase tracking-wider">Selected Symbol</p>
-                <p className="text-white text-sm font-mono-nums font-medium">
+              <div className="text-right px-4 py-2 card rounded-lg">
+                <p className="text-[var(--text-muted)] text-xs uppercase tracking-wider">Selected Symbol</p>
+                <p className="text-[var(--text-primary)] text-sm font-mono-nums font-medium">
                   {selectedSymbol}
                 </p>
               </div>
-              <div className="text-right px-4 py-2 glass-card rounded-lg">
-                <p className="text-[#6b7280] text-xs uppercase tracking-wider">Last Updated</p>
-                <p className="text-white text-sm font-mono-nums font-medium">
+              <div className="text-right px-4 py-2 card rounded-lg">
+                <p className="text-[var(--text-muted)] text-xs uppercase tracking-wider">Last Updated</p>
+                <p className="text-[var(--text-primary)] text-sm font-mono-nums font-medium">
                   {currentTime.toLocaleTimeString()}
                 </p>
               </div>
