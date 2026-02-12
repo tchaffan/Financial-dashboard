@@ -240,6 +240,49 @@ Upcoming phases:
 | 2026-02-11 | Update PortfolioConnections: auto-scan all 11 networks (ETH, BSC, Polygon, Fantom, Avalanche, Solana, Base, Arbitrum, Optimism, PulseChain, Sonic) with DexScreener price fetching |
 | 2026-02-11 | Add Rabby custom network detection to ensure all tokens visible in Rabby are tracked |
 | 2026-02-11 | Document lint error lessons learned - avoid `any` type, unused imports, array bounds |
+| 2026-02-12 | Update CSS design with Artemis-inspired professional financial dashboard style |
+
+## Design System Updates
+
+### Artemis-Inspired Financial Dashboard Design
+
+Applied a professional financial dashboard design style inspired by Artemis Analytics with:
+- **Deep dark backgrounds** (#0d1117) with subtle blue tint
+- **Clear section separation** using subtle borders (#30363d)
+- **Professional color palette** with muted, professional accent colors
+- **High-contrast text** for readability (#f0f6fc for primary, #c9d1d9 for secondary)
+- **Monospace fonts** for financial data with tabular-nums
+- **Compact, information-dense layout** suitable for trading platforms
+- **Minimal scrollbars** and subtle animations
+- **Panel-based card system** with consistent padding and borders
+
+### Key CSS Classes Added
+
+| Class | Purpose |
+|-------|---------|
+| `.panel` | Main section container with border |
+| `.panel-header` | Section header with title |
+| `.panel-body` | Section content area |
+| `.card` | Smaller component card |
+| `.data-table` | Tabular data display |
+| `.stats-row` | Metric display row |
+| `.stat-item` | Individual statistic |
+| `.tabs` | Tab navigation container |
+| `.tab` | Individual tab |
+| `.status-dot` | Status indicator dot |
+
+### Color System
+
+| Variable | Value | Usage |
+|----------|-------|-------|
+| `--background` | #0d1117 | Main background |
+| `--surface` | #161b22 | Cards and panels |
+| `--border` | #30363d | Section borders |
+| `--text-primary` | #f0f6fc | Primary text |
+| `--text-secondary` | #c9d1d9 | Secondary text |
+| `--accent-blue` | #58a6ff | Links, focus states |
+| `--accent-green` | #3fb950 | Positive values |
+| `--accent-red` | #f85149 | Negative values |
 
 ## Lessons Learned
 
