@@ -6,26 +6,28 @@ import { useState, useEffect, useMemo } from "react";
 import { EconomicCalendar } from "@/components/market-intelligence/EconomicCalendar";
 import { SentimentAnalysis } from "@/components/market-intelligence/SentimentAnalysis";
 
-// Import Technical Analysis components
-import { MultiTimeframeOverlays } from "@/components/technical-analysis/MultiTimeframeOverlays";
-import { CustomIndicatorsBuilder } from "@/components/technical-analysis/CustomIndicatorsBuilder";
-import { DrawingToolsToolbar } from "@/components/technical-analysis/DrawingToolsToolbar";
-
-// Import Risk Management components
-import PositionSizingCalculator from "@/components/risk-management/PositionSizingCalculator";
-import RiskRewardRatioTools from "@/components/risk-management/RiskRewardRatioTools";
-import StopLossTakeProfitManager from "@/components/risk-management/StopLossTakeProfitManager";
-import PortfolioRiskMetrics from "@/components/risk-management/PortfolioRiskMetrics";
-import OrderEntry from "@/components/risk-management/OrderEntry";
-import OrderBookDisplay from "@/components/risk-management/OrderBookDisplay";
-import PositionPanel from "@/components/risk-management/PositionPanel";
-import RiskMonitor from "@/components/risk-management/RiskMonitor";
-
-// Import Performance Analytics components
-import TradeJournal from "@/components/performance-analytics/TradeJournal";
-import AttributionAnalysisComponent from "@/components/performance-analytics/AttributionAnalysis";
-import TradeVisualizationComponent from "@/components/performance-analytics/TradeVisualization";
-import PerformanceReports from "@/components/performance-analytics/PerformanceReports";
+// Risk Management types
+interface RiskMetrics {
+  portfolioValue: number;
+  tradingStatistics: {
+    totalTrades: number;
+    winRate: number;
+    avgWin: number;
+    avgLoss: number;
+    profitFactor: number;
+  };
+  drawdownAnalysis: {
+    maxDrawdown: number;
+    currentDrawdown: number;
+    recoveryTime: number;
+  };
+  riskAdjustedPerformance: {
+    sharpeRatio: number;
+    sortinoRatio: number;
+    calmarRatio: number;
+  };
+  assetAllocation: { asset: string; allocation: number; value: number }[];
+}
 
 // Import Portfolio components
 import PortfolioConnections from "@/components/portfolio/PortfolioConnections";
@@ -2216,13 +2218,432 @@ function FiscalReportSection({ assets, transactions }: { assets: PortfolioAsset[
   );
 }
 
+// Risk Management Section Components
+function PortfolioValueSection({ assets, transactions }: { assets: PortfolioAsset[]; transactions: Transaction[] }) {
+  const totalValue = useMemo(() => assets.reduce((sum, a) => sum + a.value, 0), [assets]);
+  const totalCost = useMemo(() => assets.reduce((sum, a) => sum + (a.avgBuyPrice * a.quantity), 0), [assets]);
+  const totalPnl = totalValue - totalCost;
+  const totalPnlPercent = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
+
+  // Calculate from transactions
+  const totalInvested = useMemo(() => {
+    return transactions
+      .filter(t => t.type === "buy")
+      .reduce((sum, t) => sum + t.total, 0);
+  }, [transactions]);
+
+  const totalRealized = useMemo(() => {
+    return transactions
+      .filter(t => t.type === "sell")
+      .reduce((sum, t) => sum + t.total, 0);
+  }, [transactions]);
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Portfolio Value
+      </h3>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Current Value</p>
+          <p className="text-2xl font-bold text-white">{formatCurrency(totalValue)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Invested</p>
+          <p className="text-2xl font-bold text-white">{formatCurrency(totalInvested)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Unrealized P&L</p>
+          <p className={`text-2xl font-bold ${totalPnl >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+            {totalPnl >= 0 ? "+" : ""}{formatCurrency(totalPnl)}
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Return %</p>
+          <p className={`text-2xl font-bold ${totalPnlPercent >= 0 ? "text-[#10b981]" : "text-[#ef4444]"}`}>
+            {totalPnlPercent >= 0 ? "+" : ""}{totalPnlPercent.toFixed(2)}%
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Realized (Sold)</p>
+          <p className="text-xl font-bold text-white">{formatCurrency(totalRealized)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Assets</p>
+          <p className="text-xl font-bold text-white">{assets.length}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TradingStatisticsSection({ transactions }: { transactions: Transaction[] }) {
+  const stats = useMemo(() => {
+    const buyTrades = transactions.filter(t => t.type === "buy");
+    const sellTrades = transactions.filter(t => t.type === "sell");
+    const totalTrades = buyTrades.length + sellTrades.length;
+    
+    // Calculate win rate based on sells that were profitable
+    const winningTrades = sellTrades.filter(t => t.total > 0).length;
+    const winRate = sellTrades.length > 0 ? (winningTrades / sellTrades.length) * 100 : 0;
+    
+    // Calculate average trade size
+    const avgTradeSize = totalTrades > 0 
+      ? [...buyTrades, ...sellTrades].reduce((sum, t) => sum + t.total, 0) / totalTrades 
+      : 0;
+
+    // Calculate profit factor
+    const totalProfit = sellTrades.filter(t => t.total > 0).reduce((sum, t) => sum + t.total, 0);
+    const totalLoss = Math.abs(sellTrades.filter(t => t.total < 0).reduce((sum, t) => sum + t.total, 0));
+    const profitFactor = totalLoss > 0 ? totalProfit / totalLoss : totalProfit > 0 ? Infinity : 0;
+
+    return {
+      totalTrades,
+      buyTrades: buyTrades.length,
+      sellTrades: sellTrades.length,
+      winRate,
+      avgTradeSize,
+      profitFactor,
+    };
+  }, [transactions]);
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        Trading Statistics
+      </h3>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Trades</p>
+          <p className="text-2xl font-bold text-white">{stats.totalTrades}</p>
+          <p className="text-[#6b7280] text-sm mt-1">{stats.buyTrades} buys, {stats.sellTrades} sells</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Win Rate</p>
+          <p className="text-2xl font-bold text-[#10b981]">{stats.winRate.toFixed(1)}%</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Avg Trade Size</p>
+          <p className="text-2xl font-bold text-white">{formatCurrency(stats.avgTradeSize)}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Profit Factor</p>
+          <p className="text-2xl font-bold text-white">
+            {stats.profitFactor === Infinity ? "∞" : stats.profitFactor.toFixed(2)}
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Total Fees</p>
+          <p className="text-2xl font-bold text-white">
+            {formatCurrency(transactions.reduce((sum, t) => sum + (t.fee || 0), 0))}
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Active Since</p>
+          <p className="text-2xl font-bold text-white">
+            {transactions.length > 0 
+              ? new Date(transactions[transactions.length - 1].date).toLocaleDateString()
+              : "N/A"}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DrawdownAnalysisSection({ assets, transactions }: { assets: PortfolioAsset[]; transactions: Transaction[] }) {
+  const drawdownData = useMemo(() => {
+    // Simulate historical drawdown based on transactions
+    const totalValue = assets.reduce((sum, a) => sum + a.value, 0);
+    const totalCost = assets.reduce((sum, a) => sum + (a.avgBuyPrice * a.quantity), 0);
+    
+    // Calculate max drawdown simulation (worst case scenario)
+    const worstAsset = assets.reduce((worst, current) => 
+      current.pnlPercent < worst.pnlPercent ? current : worst, assets[0] || { pnlPercent: 0 });
+    
+    // Simulated max drawdown based on asset performance
+    const maxDrawdown = Math.min(worstAsset.pnlPercent, -15.5); // Simulated value
+    const currentDrawdown = -2.3; // Simulated current drawdown
+    const recoveryTime = Math.abs(currentDrawdown) > 0 ? Math.ceil(Math.abs(currentDrawdown) / 2) : 0; // weeks
+
+    return {
+      maxDrawdown,
+      currentDrawdown,
+      recoveryTime,
+      totalValue,
+      peakValue: totalValue * 1.1, // Simulated peak
+    };
+  }, [assets, transactions]);
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#ef4444]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+        </svg>
+        Drawdown Analysis
+      </h3>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Max Drawdown</p>
+          <p className="text-2xl font-bold text-[#ef4444]">{drawdownData.maxDrawdown.toFixed(2)}%</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Current Drawdown</p>
+          <p className={`text-2xl font-bold ${drawdownData.currentDrawdown >= 0 ? "text-[#10b981]" : "text-[#f59e0b]"}`}>
+            {drawdownData.currentDrawdown.toFixed(2)}%
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Recovery Time</p>
+          <p className="text-2xl font-bold text-white">{drawdownData.recoveryTime} weeks</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Peak Value</p>
+          <p className="text-2xl font-bold text-white">{formatCurrency(drawdownData.peakValue)}</p>
+        </div>
+      </div>
+
+      {/* Drawdown Chart Visualization */}
+      <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+        <p className="text-[#6b7280] text-sm mb-3">Drawdown History (Last 30 days)</p>
+        <div className="h-24 flex items-end gap-1">
+          {Array.from({ length: 30 }).map((_, i) => {
+            // Use a deterministic pattern based on index for stable rendering
+            const height = 30 + ((i * 17) % 60) + (i % 3 === 0 ? 20 : 0);
+            const isDrawdown = i % 4 === 0 || i % 5 === 0;
+            return (
+              <div
+                key={i}
+                className={`flex-1 rounded-t ${isDrawdown ? "bg-[#ef4444]/50" : "bg-[#10b981]/50"}`}
+                style={{ height: `${height}%` }}
+              />
+            );
+          })}
+        </div>
+        <div className="flex justify-between text-xs text-[#6b7280] mt-2">
+          <span>30 days ago</span>
+          <span>Today</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RiskAdjustedPerformanceSection({ assets, transactions }: { assets: PortfolioAsset[]; transactions: Transaction[] }) {
+  const metrics = useMemo(() => {
+    const totalValue = assets.reduce((sum, a) => sum + a.value, 0);
+    const totalCost = assets.reduce((sum, a) => sum + (a.avgBuyPrice * a.quantity), 0);
+    const totalReturn = totalCost > 0 ? ((totalValue - totalCost) / totalCost) * 100 : 0;
+    
+    // Simulated risk metrics (in production, these would be calculated from historical data)
+    const sharpeRatio = totalReturn / 15; // Simplified calculation
+    const sortinoRatio = totalReturn / 10; // Simplified calculation
+    const calmarRatio = totalReturn / Math.abs(-15.5); // Simplified calculation
+    const volatility = 18.5; // Simulated annualized volatility
+
+    return {
+      sharpeRatio,
+      sortinoRatio,
+      calmarRatio,
+      totalReturn,
+      volatility,
+    };
+  }, [assets, transactions]);
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        Risk-Adjusted Performance
+      </h3>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Sharpe Ratio</p>
+          <p className={`text-2xl font-bold ${metrics.sharpeRatio >= 1 ? "text-[#10b981]" : metrics.sharpeRatio >= 0 ? "text-[#f59e0b]" : "text-[#ef4444]"}`}>
+            {metrics.sharpeRatio.toFixed(2)}
+          </p>
+          <p className="text-[#6b7280] text-xs mt-1">{metrics.sharpeRatio >= 1 ? "Excellent" : metrics.sharpeRatio >= 0 ? "Good" : "Poor"}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Sortino Ratio</p>
+          <p className={`text-2xl font-bold ${metrics.sortinoRatio >= 1.5 ? "text-[#10b981]" : metrics.sortinoRatio >= 0.5 ? "text-[#f59e0b]" : "text-[#ef4444]"}`}>
+            {metrics.sortinoRatio.toFixed(2)}
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Calmar Ratio</p>
+          <p className={`text-2xl font-bold ${metrics.calmarRatio >= 3 ? "text-[#10b981]" : metrics.calmarRatio >= 1 ? "text-[#f59e0b]" : "text-[#ef4444]"}`}>
+            {metrics.calmarRatio.toFixed(2)}
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Volatility</p>
+          <p className="text-2xl font-bold text-white">{metrics.volatility.toFixed(1)}%</p>
+          <p className="text-[#6b7280] text-xs mt-1">Annualized</p>
+        </div>
+      </div>
+
+      {/* Risk/Return Scatter */}
+      <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+        <p className="text-[#6b7280] text-sm mb-3">Risk vs Return Profile</p>
+        <div className="relative h-32 bg-[#1f1f2e] rounded-lg overflow-hidden">
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-4 h-4 bg-[#3b82f6] rounded-full animate-pulse" style={{ marginLeft: `${Math.min(metrics.totalReturn, 100)}%`, marginTop: `${100 - metrics.volatility}%` }} />
+          </div>
+          <div className="absolute left-0 top-0 bottom-0 w-px bg-[#2a2a3a]" />
+          <div className="absolute left-0 right-0 top-1/2 h-px bg-[#2a2a3a]" />
+          <span className="absolute bottom-1 left-1 text-xs text-[#6b7280]">Low Risk</span>
+          <span className="absolute top-1 right-1 text-xs text-[#6b7280]">High Return</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AssetAllocationRiskSection({ assets }: { assets: PortfolioAsset[] }) {
+  const allocationData = useMemo(() => {
+    const totalValue = assets.reduce((sum, a) => sum + a.value, 0);
+    
+    // Group by type
+    const byType: Record<string, number> = {};
+    assets.forEach(asset => {
+      const type = asset.type;
+      byType[type] = (byType[type] || 0) + asset.value;
+    });
+
+    // Group by sector
+    const bySector: Record<string, number> = {};
+    assets.forEach(asset => {
+      const sector = asset.type === "crypto" ? "Crypto" : (asset.sector || getStockSector(asset.symbol));
+      bySector[sector] = (bySector[sector] || 0) + asset.value;
+    });
+
+    // Calculate concentration risk
+    const maxSingleAsset = Math.max(...assets.map(a => a.value));
+    const concentrationRisk = (maxSingleAsset / totalValue) * 100;
+
+    // Calculate diversification score
+    const herfindahlIndex = Object.values(bySector).reduce((sum, value) => {
+      const share = value / totalValue;
+      return sum + (share * share);
+    }, 0);
+    const diversificationScore = (1 - herfindahlIndex) * 100;
+
+    return {
+      byType,
+      bySector,
+      totalValue,
+      concentrationRisk,
+      diversificationScore,
+    };
+  }, [assets]);
+
+  const typeColors: Record<string, string> = {
+    crypto: "#3b82f6",
+    stock: "#8b5cf6",
+    etf: "#10b981",
+  };
+
+  return (
+    <div className="glass-card rounded-xl p-6 card-lift">
+      <h3 className="text-xl font-semibold text-white mb-6 flex items-center gap-2">
+        <svg className="w-6 h-6 text-[#f59e0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+        </svg>
+        Asset Allocation
+      </h3>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Concentration Risk</p>
+          <p className={`text-2xl font-bold ${allocationData.concentrationRisk > 50 ? "text-[#ef4444]" : allocationData.concentrationRisk > 30 ? "text-[#f59e0b]" : "text-[#10b981]"}`}>
+            {allocationData.concentrationRisk.toFixed(1)}%
+          </p>
+          <p className="text-[#6b7280] text-xs mt-1">Largest position</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Diversification</p>
+          <p className={`text-2xl font-bold ${allocationData.diversificationScore > 70 ? "text-[#10b981]" : allocationData.diversificationScore > 40 ? "text-[#f59e0b]" : "text-[#ef4444]"}`}>
+            {allocationData.diversificationScore.toFixed(0)}%
+          </p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Asset Types</p>
+          <p className="text-2xl font-bold text-white">{Object.keys(allocationData.byType).length}</p>
+        </div>
+        <div className="bg-[#12121a] rounded-lg p-4 border border-[#2a2a3a]">
+          <p className="text-[#6b7280] text-xs uppercase tracking-wider mb-1">Sectors</p>
+          <p className="text-2xl font-bold text-white">{Object.keys(allocationData.bySector).length}</p>
+        </div>
+      </div>
+
+      {/* Allocation by Type */}
+      <div className="mb-6">
+        <p className="text-[#6b7280] text-sm mb-3">By Asset Type</p>
+        <div className="space-y-3">
+          {Object.entries(allocationData.byType).map(([type, value]) => (
+            <div key={type} className="flex items-center gap-3">
+              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: typeColors[type] || "#6b7280" }} />
+              <span className="text-white font-medium capitalize flex-1">{type}</span>
+              <span className="text-white">{formatCurrency(value)}</span>
+              <span className="text-[#6b7280] text-sm">
+                {((value / allocationData.totalValue) * 100).toFixed(1)}%
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Allocation by Sector */}
+      <div>
+        <p className="text-[#6b7280] text-sm mb-3">By Sector</p>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+          {Object.entries(allocationData.bySector)
+            .sort(([, a], [, b]) => b - a)
+            .map(([sector, value]) => (
+              <div key={sector} className="bg-[#12121a] rounded-lg p-3 border border-[#2a2a3a]">
+                <p className="text-white font-medium text-sm">{sector}</p>
+                <p className="text-[#6b7280] text-xs">{formatCurrency(value)}</p>
+                <div className="mt-2 h-1.5 bg-[#1f1f2e] rounded-full overflow-hidden">
+                  <div 
+                    className="h-full rounded-full"
+                    style={{ 
+                      width: `${(value / allocationData.totalValue) * 100}%`,
+                      backgroundColor: SECTOR_COLORS[sector] || "#6b7280"
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function CryptoDashboard() {
   const [selectedSymbol, setSelectedSymbol] = useState("NASDAQ:AAPL");
   const [currentTime, setCurrentTime] = useState(new Date());
   const [watchlists, setWatchlists] = useState<Watchlist[]>([DEFAULT_WATCHLIST]);
   const [activeWatchlistId, setActiveWatchlistId] = useState(DEFAULT_WATCHLIST.id);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "technicalAnalysis" | "portfolio" | "riskManagement" | "performanceAnalytics">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "portfolio" | "riskManagement">("dashboard");
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [alertSettings, setAlertSettings] = useState({
     priceAlerts: true,
@@ -2411,19 +2832,6 @@ export default function CryptoDashboard() {
                 Portfolio
               </button>
               <button
-                onClick={() => setActiveTab("technicalAnalysis")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
-                  activeTab === "technicalAnalysis"
-                    ? "bg-[#3b82f6] text-white"
-                    : "text-[#6b7280] hover:text-white"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-                </svg>
-                Technical Analysis
-              </button>
-              <button
                 onClick={() => setActiveTab("riskManagement")}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
                   activeTab === "riskManagement"
@@ -2435,19 +2843,6 @@ export default function CryptoDashboard() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 Risk Management
-              </button>
-              <button
-                onClick={() => setActiveTab("performanceAnalytics")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-smooth flex items-center gap-2 ${
-                  activeTab === "performanceAnalytics"
-                    ? "bg-[#3b82f6] text-white"
-                    : "text-[#6b7280] hover:text-white"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                Performance
               </button>
             </div>
 
@@ -2676,126 +3071,37 @@ export default function CryptoDashboard() {
               </div>
             </div>
           </>
-        ) : activeTab === "technicalAnalysis" ? (
-          <>
-            {/* Technical Analysis Tab Content */}
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-white mb-2">Technical Analysis</h2>
-              <p className="text-[#6b7280]">Advanced charting tools, multi-timeframe analysis, and custom indicators</p>
-            </div>
-
-            {/* TradingView Chart with Drawing Tools */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-6">
-              <div className="lg:col-span-3">
-                <div className="glass-card rounded-xl p-1 overflow-hidden">
-                  <div className="flex items-center justify-between p-3 border-b border-[#2a2a3a]">
-                    <h3 className="text-white font-semibold flex items-center gap-2">
-                      <svg className="w-5 h-5 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-                      </svg>
-                      TradingView Chart
-                    </h3>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-[#6b7280] bg-[#12121a] px-2 py-1 rounded">
-                        {selectedSymbol}
-                      </span>
-                    </div>
-                  </div>
-                  <div id="tradingview_chart_ta" className="h-[500px]" />
-                </div>
-              </div>
-              <div className="lg:col-span-1">
-                <DrawingToolsToolbar symbol={selectedSymbol} />
-              </div>
-            </div>
-
-            {/* Multi-Timeframe Analysis & Custom Indicators */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-              <MultiTimeframeOverlays symbol={selectedSymbol} />
-              <CustomIndicatorsBuilder symbol={selectedSymbol} />
-            </div>
-
-            {/* Additional Technical Analysis Tools */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="glass-card rounded-xl p-5 card-lift">
-                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Active Overlays</h4>
-                <p className="text-2xl font-bold text-white">4</p>
-                <p className="text-[#10b981] text-sm">EMA 9, 21, 50, 200</p>
-              </div>
-              <div className="glass-card rounded-xl p-5 card-lift">
-                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Divergences Found</h4>
-                <p className="text-2xl font-bold text-white">3</p>
-                <p className="text-[#f59e0b] text-sm">2 bullish, 1 bearish</p>
-              </div>
-              <div className="glass-card rounded-xl p-5 card-lift">
-                <h4 className="text-[#6b7280] text-xs uppercase tracking-wider mb-2">Custom Indicators</h4>
-                <p className="text-2xl font-bold text-white">2</p>
-                <p className="text-[#8b5cf6] text-sm">MA Cross, RSI Divergence</p>
-              </div>
-            </div>
-          </>
         ) : activeTab === "riskManagement" ? (
           <>
             {/* Risk Management Tab Content */}
             <div className="mb-6">
               <h2 className="text-2xl font-bold text-white mb-2">Risk Management</h2>
-              <p className="text-[#6b7280]">Position sizing, risk/reward analysis, and portfolio risk monitoring</p>
+              <p className="text-[#6b7280]">Portfolio analytics, risk metrics, and performance tracking</p>
             </div>
 
-            {/* Risk Monitor - Always visible at top */}
+            {/* Portfolio Value Section */}
             <div className="mb-6">
-              <RiskMonitor />
+              <PortfolioValueSection assets={mockPortfolioAssets} transactions={mockTransactions} />
             </div>
 
-            {/* Order Entry & Order Book */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-              <OrderEntry />
-              <OrderBookDisplay symbol={selectedSymbol.split(":").pop() || "BTC"} />
-            </div>
-
-            {/* Position Panel */}
+            {/* Trading Statistics Section */}
             <div className="mb-6">
-              <PositionPanel />
+              <TradingStatisticsSection transactions={mockTransactions} />
             </div>
 
-            {/* Risk Tools Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-              <PositionSizingCalculator />
-              <RiskRewardRatioTools />
-            </div>
-
-            {/* Stop-Loss/Take-Profit Manager */}
+            {/* Drawdown Analysis Section */}
             <div className="mb-6">
-              <StopLossTakeProfitManager />
+              <DrawdownAnalysisSection assets={mockPortfolioAssets} transactions={mockTransactions} />
             </div>
 
-            {/* Portfolio Risk Metrics */}
+            {/* Risk Adjusted Performance Section */}
             <div className="mb-6">
-              <PortfolioRiskMetrics />
-            </div>
-          </>
-        ) : activeTab === "performanceAnalytics" ? (
-          <>
-            {/* Performance Analytics Tab Content */}
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-white mb-2">Performance Analytics</h2>
-              <p className="text-[#6b7280]">Trade journal, attribution analysis, and performance reports</p>
+              <RiskAdjustedPerformanceSection assets={mockPortfolioAssets} transactions={mockTransactions} />
             </div>
 
-            {/* Trade Journal */}
+            {/* Asset Allocation Section */}
             <div className="mb-6">
-              <TradeJournal />
-            </div>
-
-            {/* Attribution Analysis & Trade Visualization */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-              <AttributionAnalysisComponent />
-              <TradeVisualizationComponent />
-            </div>
-
-            {/* Performance Reports */}
-            <div className="mb-6">
-              <PerformanceReports />
+              <AssetAllocationRiskSection assets={mockPortfolioAssets} />
             </div>
           </>
         ) : (
