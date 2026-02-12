@@ -197,11 +197,11 @@ export function useTradingView(config: TradingViewWidgetConfig) {
     containerRef,
     isLoaded,
     error,
-    methods: getWidgetMethods(),
     updateSymbol,
     updateInterval,
     updateChartType,
     refresh,
+    getWidgetMethods,
   };
 }
 
@@ -355,7 +355,7 @@ export function useTradingViewLightweight() {
     containerRef,
     isLoaded,
     error,
-    chart: chartRef.current,
+    chartRef,
     createChart,
     addCandlestickSeries,
     addLineSeries,

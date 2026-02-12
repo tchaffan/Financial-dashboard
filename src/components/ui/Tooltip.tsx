@@ -25,16 +25,28 @@ export function Tooltip({
   const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   const triggerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (isHovered && !disabled) {
       timeoutRef.current = setTimeout(() => {
-        setIsVisible(true);
+        if (mountedRef.current) {
+          setIsVisible(true);
+        }
       }, delay);
     } else {
-      setIsVisible(false);
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
+      }
+      if (mountedRef.current) {
+        setIsVisible(false);
       }
     }
 

@@ -226,7 +226,7 @@ export default function FearGreedIndex({
       <div className="mt-4 pt-4 border-t border-gray-800">
         <p className="text-sm text-gray-400">
           The Fear & Greed Index measures market sentiment. A value of 0 means
-          "Extreme Fear" while 100 means "Extreme Greed".
+          &quot;Extreme Fear&quot; while 100 means &quot;Extreme Greed&quot;.
         </p>
       </div>
     </Card>

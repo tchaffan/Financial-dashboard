@@ -1,6 +1,6 @@
 "use client";
 
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -34,7 +34,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
-    const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+    const generatedId = useId();
+    const inputId = id || generatedId;
     const widthStyles = fullWidth ? 'w-full' : '';
     const errorStyles = error ? 'border-red-500 focus:border-red-500' : '';
     const disabledStyles = props.disabled ? 'opacity-50 cursor-not-allowed' : '';

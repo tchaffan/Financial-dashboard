@@ -21,11 +21,32 @@ export default function VaRCalculations({ className = '' }: VaRCalculationsProps
 
   // Mock historical returns for demonstration
   const mockReturns = useMemo(() => {
-    // Generate mock daily returns based on current portfolio
-    const volatility = 0.02; // 2% daily volatility
-    return Array.from({ length: 252 }, () => {
-      return (Math.random() - 0.5) * 2 * volatility;
-    });
+    // Static mock daily returns
+    const staticReturns = [
+      0.012, -0.008, 0.015, -0.005, 0.022, -0.018, 0.010, -0.012, 0.008, -0.015,
+      0.005, -0.010, 0.020, -0.022, 0.018, -0.008, 0.012, -0.005, 0.025, -0.020,
+      0.015, -0.012, 0.010, -0.018, 0.022, -0.015, 0.008, -0.010, 0.018, -0.022,
+      0.012, -0.008, 0.020, -0.025, 0.015, -0.010, 0.022, -0.018, 0.005, -0.012,
+      0.018, -0.015, 0.010, -0.008, 0.025, -0.020, 0.012, -0.022, 0.008, -0.010,
+      0.020, -0.018, 0.015, -0.012, 0.022, -0.025, 0.010, -0.008, 0.018, -0.015,
+      0.012, -0.010, 0.025, -0.020, 0.015, -0.018, 0.008, -0.022, 0.020, -0.012,
+      0.010, -0.015, 0.022, -0.018, 0.012, -0.008, 0.025, -0.020, 0.018, -0.022,
+      0.015, -0.010, 0.020, -0.012, 0.008, -0.015, 0.022, -0.018, 0.010, -0.025,
+      0.012, -0.020, 0.018, -0.015, 0.022, -0.010, 0.008, -0.012, 0.020, -0.018,
+      0.015, -0.022, 0.025, -0.008, 0.010, -0.015, 0.018, -0.012, 0.022, -0.020,
+      0.012, -0.018, 0.015, -0.010, 0.020, -0.022, 0.008, -0.015, 0.025, -0.012,
+      0.018, -0.020, 0.022, -0.010, 0.015, -0.018, 0.020, -0.012, 0.008, -0.022,
+      0.025, -0.015, 0.010, -0.018, 0.012, -0.020, 0.018, -0.015, 0.022, -0.010,
+      0.015, -0.012, 0.020, -0.018, 0.008, -0.025, 0.022, -0.010, 0.018, -0.020,
+      0.012, -0.015, 0.025, -0.018, 0.010, -0.022, 0.020, -0.012, 0.015, -0.008,
+      0.018, -0.020, 0.022, -0.015, 0.012, -0.025, 0.008, -0.018, 0.020, -0.010,
+      0.015, -0.022, 0.018, -0.012, 0.025, -0.020, 0.010, -0.018, 0.012, -0.015,
+      0.022, -0.008, 0.020, -0.018, 0.015, -0.025, 0.018, -0.010, 0.012, -0.020,
+      0.008, -0.022, 0.025, -0.015, 0.020, -0.018, 0.010, -0.012, 0.018, -0.025,
+      0.015, -0.020, 0.022, -0.010, 0.012, -0.018, 0.008, -0.025, 0.020, -0.015,
+      0.018, -0.022, 0.010, -0.020, 0.025, -0.018, 0.015, -0.012, 0.012, -0.008,
+    ];
+    return staticReturns;
   }, []);
 
   // Calculate VaR using different methods
@@ -52,15 +73,14 @@ export default function VaRCalculations({ className = '' }: VaRCalculationsProps
     // Parametric VaR (assuming normal distribution)
     const parametricVaR = portfolioValue * dailyVolatility * zScore * sqrtTime;
 
-    // Monte Carlo VaR (simplified)
-    const monteCarloSimulations = 10000;
-    const simulatedReturns = Array.from({ length: monteCarloSimulations }, () => {
-      const randomReturn = (Math.random() - 0.5) * 2 * dailyVolatility * sqrtTime;
-      return randomReturn * portfolioValue;
+    // Monte Carlo VaR (using static simulated returns)
+    const staticSimulatedReturns = Array.from({ length: 10000 }, (_, i) => {
+      const baseReturn = (i % 100 - 50) * 0.0004 * dailyVolatility * sqrtTime;
+      return baseReturn * portfolioValue;
     });
-    simulatedReturns.sort((a, b) => a - b);
-    const monteCarloIndex = Math.floor((1 - confidenceLevel / 100) * simulatedReturns.length);
-    const monteCarloVaR = Math.abs(simulatedReturns[monteCarloIndex] || 0);
+    staticSimulatedReturns.sort((a, b) => a - b);
+    const monteCarloIndex = Math.floor((1 - confidenceLevel / 100) * staticSimulatedReturns.length);
+    const monteCarloVaR = Math.abs(staticSimulatedReturns[monteCarloIndex] || 0);
 
     // Expected Shortfall (CVaR) - average loss beyond VaR
     const tailReturns = sortedReturns.slice(0, historicalIndex);

@@ -4,7 +4,7 @@
  * A flexible feature flag system for enabling/disabling features
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export interface FeatureFlag {
   key: string;
@@ -408,13 +408,23 @@ export function useFeatureFlag(key: string): boolean {
 export function useFeatureFlags(keys: string[]): Record<string, boolean> {
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const manager = getFeatureFlagManager();
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     const result: Record<string, boolean> = {};
     keys.forEach(key => {
       result[key] = manager.isEnabled(key);
     });
-    setFlags(result);
+    if (mountedRef.current) {
+      setFlags(result);
+    }
   }, [keys, manager]);
 
   return flags;

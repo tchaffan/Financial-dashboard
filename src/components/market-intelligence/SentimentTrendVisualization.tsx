@@ -26,20 +26,20 @@ export default function SentimentTrendVisualization({ className = '' }: Sentimen
   // Mock sentiment data
   const sentimentData = useMemo(() => {
     const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
-    const data: SentimentDataPoint[] = [];
+    const mockData: SentimentDataPoint[] = [
     
-    for (let i = days; i >= 0; i--) {
-      const date = new Date(Date.now() - i * 86400000);
-      const baseSentiment = Math.sin(i * 0.5) * 0.3 + 0.5; // Oscillating base sentiment
+      { date: '2026-02-05', overall: 0.52, twitter: 0.48, reddit: 0.55, telegram: 0.50, discord: 0.53, news: 0.51 },
+      { date: '2026-02-06', overall: 0.55, twitter: 0.52, reddit: 0.58, telegram: 0.53, discord: 0.56, news: 0.54 },
+      { date: '2026-02-07', overall: 0.48, twitter: 0.45, reddit: 0.50, telegram: 0.48, discord: 0.49, news: 0.47 },
       
-      data.push({
-        date: date.toISOString().split('T')[0],
-        overall: baseSentiment + (Math.random() - 0.5) * 0.2,
-        twitter: baseSentiment + (Math.random() - 0.5) * 0.3,
-        reddit: baseSentiment + (Math.random() - 0.5) * 0.25,
-        telegram: baseSentiment + (Math.random() - 0.5) * 0.35,
-        discord: baseSentiment + (Math.random() - 0.5) * 0.3,
-        news: baseSentiment + (Math.random() - 0.5) * 0.2,
+      { date: '2026-02-08', overall: 0.62, twitter: 0.60, reddit: 0.65, telegram: 0.58, discord: 0.63, news: 0.61 },
+      { date: '2026-02-09', overall: 0.58, twitter: 0.55, reddit: 0.60, telegram: 0.56, discord: 0.59, news: 0.57 },
+      { date: '2026-02-10', overall: 0.45, twitter: 0.42, reddit: 0.48, telegram: 0.44, discord: 0.46, news: 0.44 },
+      { date: '2026-02-11', overall: 0.68, twitter: 0.65, reddit: 0.70, telegram: 0.66, discord: 0.69, news: 0.67 },
+      { date: '2026-02-12', overall: 0.72, twitter: 0.70, reddit: 0.75, telegram: 0.71, discord: 0.73, news: 0.71 },
+    ];
+    return mockData;
+  }, [timeRange]);
       });
     }
     

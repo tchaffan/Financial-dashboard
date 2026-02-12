@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { formatPrice, formatPercentageChange } from "@/lib/utils/formatters";
 
@@ -35,16 +35,34 @@ export default function PriceTicker({
 }: PriceTickerProps) {
   const [previousPrice, setPreviousPrice] = useState(data.price);
   const [priceDirection, setPriceDirection] = useState<"up" | "down" | "neutral">("neutral");
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (data.price > previousPrice) {
-      setPriceDirection("up");
+      if (mountedRef.current) {
+        setPriceDirection("up");
+      }
     } else if (data.price < previousPrice) {
-      setPriceDirection("down");
+      if (mountedRef.current) {
+        setPriceDirection("down");
+      }
     }
-    setPreviousPrice(data.price);
+    if (mountedRef.current) {
+      setPreviousPrice(data.price);
+    }
 
-    const timeout = setTimeout(() => setPriceDirection("neutral"), 500);
+    const timeout = setTimeout(() => {
+      if (mountedRef.current) {
+        setPriceDirection("neutral");
+      }
+    }, 500);
     return () => clearTimeout(timeout);
   }, [data.price, previousPrice]);
 
@@ -157,10 +175,8 @@ export function PriceTickerList({
   onTickerClick,
   className,
 }: PriceTickerListProps) {
-  const [sortedTickers, setSortedTickers] = useState(tickers);
-
-  useEffect(() => {
-    const sorted = [...tickers].sort((a, b) => {
+  const sortedTickers = useMemo(() => {
+    return [...tickers].sort((a, b) => {
       let comparison = 0;
       switch (sortBy) {
         case "price":
@@ -178,7 +194,6 @@ export function PriceTickerList({
       }
       return sortOrder === "asc" ? comparison : -comparison;
     });
-    setSortedTickers(sorted);
   }, [tickers, sortBy, sortOrder]);
 
   return (

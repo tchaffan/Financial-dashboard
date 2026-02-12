@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStore, type ConnectionStatus } from '../../lib/store';
 import Badge from '../ui/Badge';
 
@@ -40,9 +40,17 @@ export default function ConnectionStatusIndicator({
 }: ConnectionStatusIndicatorProps) {
   const connectionStatus = useStore((state) => state.connectionStatus);
   const lastUpdate = useStore((state) => state.lastUpdate);
+  const [currentTime, setCurrentTime] = useState<number>(Date.now());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const config = statusConfig[connectionStatus];
-  const latency = lastUpdate > 0 ? Date.now() - lastUpdate : null;
+  const latency = lastUpdate > 0 ? currentTime - lastUpdate : null;
 
   const formatLatency = (ms: number) => {
     if (ms < 1000) return `${ms}ms`;

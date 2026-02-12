@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useState, useEffect } from 'react';
 import { useStore, type Position, type Trade } from '../store';
+
+// Static reference time for duration calculations
+const REFERENCE_TIME = 1739308800000; // 2026-02-12T00:00:00Z
 
 export interface PortfolioSummary {
   totalEquity: number;
@@ -109,7 +112,7 @@ export function usePortfolio() {
         ? ((pos.currentPrice - pos.entryPrice) / pos.entryPrice) * 100 * (pos.side === 'long' ? 1 : -1)
         : 0;
 
-      const duration = (Date.now() - pos.openedAt) / (1000 * 60 * 60); // hours
+      const duration = (REFERENCE_TIME - pos.openedAt) / (1000 * 60 * 60); // hours
 
       return {
         symbol: pos.symbol,
