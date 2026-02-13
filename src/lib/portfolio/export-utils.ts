@@ -1,6 +1,6 @@
 // Portfolio export utilities for generating Word and Excel documents
-import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, HeadingLevel, BorderStyle } from "docx";
-import * as XLSX from "xlsx";
+import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, HeadingLevel } from "docx";
+import ExcelJS from "exceljs";
 
 // Types
 export interface PortfolioAssetForExport {
@@ -226,34 +226,87 @@ function createTableCell(text: string, bold: boolean = false): TableCell {
   });
 }
 
-// Generate Excel workbook for fiscal report
-export function generateFiscalExcelDocument(data: FiscalReportData): Blob {
-  const workbook = XLSX.utils.book_new();
+// Generate Excel workbook for fiscal report using ExcelJS
+export async function generateFiscalExcelDocument(data: FiscalReportData): Promise<Blob> {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Trading Platform";
+  workbook.created = new Date();
   
   // Summary Sheet
-  const summaryData = [
-    ["End of Year Portfolio Valuation Report"],
-    [`Fiscal Year ${data.year}`],
-    [`Valuation Date: December 31, ${data.year}`],
-    [""],
-    ["Portfolio Summary"],
-    ["Metric", "Value"],
-    ["Total Portfolio Value", data.totalValue],
-    ["Total Cost Basis", data.totalCost],
-    ["Unrealized P&L", data.totalPnl],
-    ["P&L Percentage", `${data.totalPnlPercent.toFixed(2)}%`],
-    ["Number of Holdings", data.assets.length],
-    [""],
-    ["Report Generated", new Date().toLocaleDateString()],
-  ];
+  const summarySheet = workbook.addWorksheet("Summary");
   
-  const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
-  XLSX.utils.book_append_sheet(workbook, summarySheet, "Summary");
+  // Title
+  summarySheet.mergeCells("A1:B1");
+  const titleCell = summarySheet.getCell("A1");
+  titleCell.value = "End of Year Portfolio Valuation Report";
+  titleCell.font = { bold: true, size: 16 };
+  titleCell.alignment = { horizontal: "center" };
+  
+  summarySheet.mergeCells("A2:B2");
+  const subtitleCell = summarySheet.getCell("A2");
+  subtitleCell.value = `Fiscal Year ${data.year}`;
+  subtitleCell.font = { bold: true, size: 14 };
+  subtitleCell.alignment = { horizontal: "center" };
+  
+  summarySheet.mergeCells("A3:B3");
+  const dateCell = summarySheet.getCell("A3");
+  dateCell.value = `Valuation Date: December 31, ${data.year}`;
+  dateCell.alignment = { horizontal: "center" };
+  
+  // Summary section
+  summarySheet.getCell("A5").value = "Portfolio Summary";
+  summarySheet.getCell("A5").font = { bold: true, size: 12 };
+  
+  summarySheet.getCell("A6").value = "Metric";
+  summarySheet.getCell("B6").value = "Value";
+  summarySheet.getCell("A6").font = { bold: true };
+  summarySheet.getCell("B6").font = { bold: true };
+  
+  summarySheet.getCell("A7").value = "Total Portfolio Value";
+  summarySheet.getCell("B7").value = data.totalValue;
+  summarySheet.getCell("B7").numFmt = "$#,##0.00";
+  
+  summarySheet.getCell("A8").value = "Total Cost Basis";
+  summarySheet.getCell("B8").value = data.totalCost;
+  summarySheet.getCell("B8").numFmt = "$#,##0.00";
+  
+  summarySheet.getCell("A9").value = "Unrealized P&L";
+  summarySheet.getCell("B9").value = data.totalPnl;
+  summarySheet.getCell("B9").numFmt = "$#,##0.00";
+  
+  summarySheet.getCell("A10").value = "P&L Percentage";
+  summarySheet.getCell("B10").value = data.totalPnlPercent / 100;
+  summarySheet.getCell("B10").numFmt = "0.00%";
+  
+  summarySheet.getCell("A11").value = "Number of Holdings";
+  summarySheet.getCell("B11").value = data.assets.length;
+  
+  summarySheet.getCell("A13").value = "Report Generated";
+  summarySheet.getCell("B13").value = new Date().toLocaleDateString();
+  
+  // Set column widths
+  summarySheet.getColumn(1).width = 25;
+  summarySheet.getColumn(2).width = 20;
   
   // Holdings Sheet
-  const holdingsData = [
-    ["Symbol", "Name", "Type", "Sector", "Quantity", "Avg Buy Price", "Current Price", "Value", "P&L", "P&L %"],
-    ...data.assets.map(asset => [
+  const holdingsSheet = workbook.addWorksheet("Holdings");
+  
+  // Headers
+  const headers = ["Symbol", "Name", "Type", "Sector", "Quantity", "Avg Buy Price", "Current Price", "Value", "P&L", "P&L %"];
+  holdingsSheet.addRow(headers);
+  
+  // Style header row
+  const headerRow = holdingsSheet.getRow(1);
+  headerRow.font = { bold: true };
+  headerRow.fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FFE0E0E0" },
+  };
+  
+  // Add data rows
+  data.assets.forEach(asset => {
+    holdingsSheet.addRow([
       asset.symbol,
       asset.name,
       asset.type.toUpperCase(),
@@ -263,41 +316,38 @@ export function generateFiscalExcelDocument(data: FiscalReportData): Blob {
       asset.currentPrice,
       asset.value,
       asset.pnl,
-      asset.pnlPercent,
-    ]),
-  ];
+      asset.pnlPercent / 100,
+    ]);
+  });
   
-  const holdingsSheet = XLSX.utils.aoa_to_sheet(holdingsData);
+  // Format numeric columns
+  holdingsSheet.columns.forEach((column, index) => {
+    if (index >= 4 && index <= 8) {
+      column.numFmt = "$#,##0.00";
+    } else if (index === 9) {
+      column.numFmt = "0.00%";
+    }
+  });
   
   // Set column widths
-  holdingsSheet["!cols"] = [
-    { wch: 10 }, // Symbol
-    { wch: 25 }, // Name
-    { wch: 10 }, // Type
-    { wch: 20 }, // Sector
-    { wch: 12 }, // Quantity
-    { wch: 15 }, // Avg Buy Price
-    { wch: 15 }, // Current Price
-    { wch: 15 }, // Value
-    { wch: 15 }, // P&L
-    { wch: 10 }, // P&L %
-  ];
-  
-  XLSX.utils.book_append_sheet(workbook, holdingsSheet, "Holdings");
+  const colWidths = [10, 25, 10, 20, 12, 15, 15, 15, 15, 10];
+  holdingsSheet.columns.forEach((column, index) => {
+    column.width = colWidths[index];
+  });
   
   // Generate buffer and create blob
-  const buffer = XLSX.write(workbook, { type: "array", bookType: "xlsx" });
+  const buffer = await workbook.xlsx.writeBuffer();
   return new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
 
 // Generate transaction history export (CSV/Excel)
-export function generateTransactionExport(
+export async function generateTransactionExport(
   transactions: TransactionForExport[],
   format: "csv" | "excel" = "excel"
-): Blob {
-  const data = [
-    ["ID", "Date", "Symbol", "Type", "Quantity", "Price", "Total", "Fee", "Exchange", "Status"],
-    ...transactions.map(tx => [
+): Promise<Blob> {
+  if (format === "csv") {
+    const headers = ["ID", "Date", "Symbol", "Type", "Quantity", "Price", "Total", "Fee", "Exchange", "Status"];
+    const rows = transactions.map(tx => [
       tx.id,
       new Date(tx.date).toLocaleDateString(),
       tx.symbol,
@@ -308,33 +358,62 @@ export function generateTransactionExport(
       tx.fee || 0,
       tx.exchange || "N/A",
       tx.status,
-    ]),
-  ];
-  
-  if (format === "csv") {
-    const csvContent = data.map(row => row.join(",")).join("\n");
+    ]);
+    
+    const csvContent = [headers, ...rows].map(row => row.join(",")).join("\n");
     return new Blob([csvContent], { type: "text/csv" });
   }
   
-  const workbook = XLSX.utils.book_new();
-  const sheet = XLSX.utils.aoa_to_sheet(data);
+  // Excel format using ExcelJS
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Trading Platform";
+  workbook.created = new Date();
   
-  sheet["!cols"] = [
-    { wch: 12 }, // ID
-    { wch: 12 }, // Date
-    { wch: 10 }, // Symbol
-    { wch: 12 }, // Type
-    { wch: 12 }, // Quantity
-    { wch: 12 }, // Price
-    { wch: 15 }, // Total
-    { wch: 10 }, // Fee
-    { wch: 15 }, // Exchange
-    { wch: 10 }, // Status
-  ];
+  const sheet = workbook.addWorksheet("Transactions");
   
-  XLSX.utils.book_append_sheet(workbook, sheet, "Transactions");
+  // Headers
+  const headers = ["ID", "Date", "Symbol", "Type", "Quantity", "Price", "Total", "Fee", "Exchange", "Status"];
+  sheet.addRow(headers);
   
-  const buffer = XLSX.write(workbook, { type: "array", bookType: "xlsx" });
+  // Style header row
+  const headerRow = sheet.getRow(1);
+  headerRow.font = { bold: true };
+  headerRow.fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FFE0E0E0" },
+  };
+  
+  // Add data rows
+  transactions.forEach(tx => {
+    sheet.addRow([
+      tx.id,
+      new Date(tx.date).toLocaleDateString(),
+      tx.symbol,
+      tx.type.toUpperCase(),
+      tx.quantity,
+      tx.price,
+      tx.total,
+      tx.fee || 0,
+      tx.exchange || "N/A",
+      tx.status,
+    ]);
+  });
+  
+  // Format numeric columns
+  sheet.columns.forEach((column, index) => {
+    if (index >= 4 && index <= 6) {
+      column.numFmt = "$#,##0.00";
+    }
+  });
+  
+  // Set column widths
+  const colWidths = [12, 12, 10, 12, 12, 12, 15, 10, 15, 10];
+  sheet.columns.forEach((column, index) => {
+    column.width = colWidths[index];
+  });
+  
+  const buffer = await workbook.xlsx.writeBuffer();
   return new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
 

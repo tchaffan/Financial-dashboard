@@ -2009,7 +2009,7 @@ function TransactionExportSection({ transactions }: { transactions: Transaction[
     });
   }, [transactions, startDate, endDate]);
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const exportData: TransactionForExport[] = filteredTransactions.map(tx => ({
       id: tx.id,
       symbol: tx.symbol,
@@ -2023,7 +2023,7 @@ function TransactionExportSection({ transactions }: { transactions: Transaction[
       fee: tx.fee,
     }));
 
-    const blob = generateTransactionExport(exportData, exportFormat);
+    const blob = await generateTransactionExport(exportData, exportFormat);
     const filename = `transactions_${startDate || 'all'}_${endDate || 'now'}.${exportFormat === 'excel' ? 'xlsx' : 'csv'}`;
     downloadBlob(blob, filename);
   };
@@ -2129,7 +2129,7 @@ function FiscalReportSection({ assets, transactions }: { assets: PortfolioAsset[
     downloadBlob(blob, `fiscal_report_${selectedYear}.docx`);
   };
 
-  const handleGenerateExcel = () => {
+  const handleGenerateExcel = async () => {
     const totalValue = assets.reduce((sum, a) => sum + a.value, 0);
     const totalCost = assets.reduce((sum, a) => sum + (a.avgBuyPrice * a.quantity), 0);
     const totalPnl = totalValue - totalCost;
@@ -2148,7 +2148,7 @@ function FiscalReportSection({ assets, transactions }: { assets: PortfolioAsset[
       sector: a.sector || (a.type === "crypto" ? "Crypto" : getStockSector(a.symbol)),
     }));
 
-    const blob = generateFiscalExcelDocument({
+    const blob = await generateFiscalExcelDocument({
       year: selectedYear,
       valuationDate: new Date(selectedYear, 11, 31), // Dec 31
       totalValue,
