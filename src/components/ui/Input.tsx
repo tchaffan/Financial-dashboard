@@ -13,9 +13,9 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 const variantStyles = {
-  default: 'bg-gray-700 border-gray-600 focus:border-blue-500',
-  filled: 'bg-gray-600 border-transparent focus:border-blue-500',
-  outlined: 'bg-transparent border-gray-600 focus:border-blue-500',
+  default: 'bg-[rgba(255,255,255,0.05)] border-[rgba(255,255,255,0.15)] focus:border-[rgba(96,165,250,0.5)]',
+  filled: 'bg-[rgba(255,255,255,0.08)] border-transparent focus:border-[rgba(96,165,250,0.5)]',
+  outlined: 'bg-transparent border-[rgba(255,255,255,0.15)] focus:border-[rgba(96,165,250,0.5)]',
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -57,10 +57,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={`
-              block w-full rounded-lg border px-4 py-2 text-white
+              block w-full rounded-xl border px-4 py-2 text-white
               placeholder-gray-400
+              backdrop-blur-sm
               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-900
-              transition-colors duration-200
+              focus:shadow-[0_0_20px_rgba(96,165,250,0.3)] focus:-translate-y-0.5
+              transition-all duration-250
               ${variantStyles[variant]}
               ${errorStyles}
               ${disabledStyles}
