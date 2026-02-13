@@ -5,6 +5,9 @@ import { useState, useEffect, useMemo } from "react";
 // Import theme toggle
 import { ThemeToggle } from "@/components/ThemeToggle";
 
+// Import the new Glass Sidebar
+import GlassSidebar, { type SidebarNavSection } from "@/components/layout/GlassSidebar";
+
 // Import new Market Intelligence components
 import { EconomicCalendar } from "@/components/market-intelligence/EconomicCalendar";
 import { SentimentAnalysis } from "@/components/market-intelligence/SentimentAnalysis";
@@ -2646,7 +2649,7 @@ export default function CryptoDashboard() {
   const [watchlists, setWatchlists] = useState<Watchlist[]>([DEFAULT_WATCHLIST]);
   const [activeWatchlistId, setActiveWatchlistId] = useState(DEFAULT_WATCHLIST.id);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "portfolio" | "riskManagement">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "marketIntelligence" | "portfolio" | "riskManagement" | "technicalAnalysis" | "whaleAlerts" | "fearGreed" | "settings" | "watchlists">("dashboard");
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [alertSettings, setAlertSettings] = useState({
     priceAlerts: true,
@@ -2746,8 +2749,113 @@ export default function CryptoDashboard() {
     setAlertSettings(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
+  // Define sidebar sections
+  const sidebarSections: SidebarNavSection[] = [
+    {
+      title: "Main",
+      items: [
+        {
+          id: "dashboard",
+          label: "Dashboard",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          ),
+        },
+        {
+          id: "marketIntelligence",
+          label: "Market Intelligence",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          ),
+          badge: "NEW",
+          badgeColor: "blue",
+        },
+        {
+          id: "portfolio",
+          label: "Portfolio",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          ),
+        },
+        {
+          id: "riskManagement",
+          label: "Risk Management",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          ),
+        },
+      ],
+    },
+    {
+      title: "Market Data",
+      items: [
+        {
+          id: "technicalAnalysis",
+          label: "Technical Analysis",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          ),
+        },
+        {
+          id: "whaleAlerts",
+          label: "Whale Alerts",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          ),
+          badge: "5",
+          badgeColor: "red",
+        },
+        {
+          id: "fearGreed",
+          label: "Fear & Greed",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          ),
+        },
+      ],
+    },
+    {
+      title: "Settings",
+      items: [
+        {
+          id: "settings",
+          label: "Settings",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          ),
+        },
+        {
+          id: "watchlists",
+          label: "Watchlists",
+          icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          ),
+        },
+      ],
+    },
+  ];
+
   return (
-    <main className="min-h-screen bg-[#0a0a0f] text-white bg-grid">
+    <div className="min-h-screen bg-[#0a0a0f] text-white bg-grid">
       {/* Import Modal */}
       <ImportWatchlistModal
         isOpen={isImportModalOpen}
@@ -2782,113 +2890,92 @@ export default function CryptoDashboard() {
         </div>
       )}
 
-      {/* Header */}
-      <header className="card sticky top-0 z-40 border-b border-[var(--border)]">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h1 className="text-2xl font-bold gradient-text tracking-tight">
-                Trading Dashboard
-              </h1>
-              <p className="text-[var(--text-muted)] text-sm">Real-time market tracking & analysis</p>
-            </div>
-            
-            {/* Tab Navigation */}
-            <div className="flex items-center gap-2 bg-[var(--background)] rounded-lg p-1 border border-[var(--border)]">
-              <button
-                onClick={() => setActiveTab("dashboard")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
-                  activeTab === "dashboard"
-                    ? "bg-[var(--accent-blue)] text-white"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                </svg>
-                Dashboard
-              </button>
-              <button
-                onClick={() => setActiveTab("marketIntelligence")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
-                  activeTab === "marketIntelligence"
-                    ? "bg-[var(--accent-blue)] text-white"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-                Market Intelligence
-              </button>
-              <button
-                onClick={() => setActiveTab("portfolio")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
-                  activeTab === "portfolio"
-                    ? "bg-[var(--accent-blue)] text-white"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                Portfolio
-              </button>
-              <button
-                onClick={() => setActiveTab("riskManagement")}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
-                  activeTab === "riskManagement"
-                    ? "bg-[var(--accent-blue)] text-white"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                Risk Management
-              </button>
-            </div>
+      <div className="flex h-screen overflow-hidden">
+        {/* Sidebar */}
+        <GlassSidebar
+          sections={sidebarSections}
+          activeItem={activeTab}
+          onItemClick={(id) => {
+            const validTabs: Array<"dashboard" | "marketIntelligence" | "portfolio" | "riskManagement"> = ["dashboard", "marketIntelligence", "portfolio", "riskManagement"];
+            if (validTabs.includes(id as any)) {
+              setActiveTab(id as any);
+            }
+          }}
+          collapsed={false}
+          onCollapse={(collapsed) => console.log('Sidebar collapsed:', collapsed)}
+        />
 
-            <div className="flex items-center gap-4">
-              {/* Theme Toggle */}
-              <ThemeToggle />
-              
-              {/* Settings Menu */}
-              <div className="relative">
-                <button
-                  onClick={() => setShowSettingsMenu(!showSettingsMenu)}
-                  className="p-2 card rounded-lg hover:bg-[var(--surface-hover)] transition-all"
-                >
-                  <svg className="w-5 h-5 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                </button>
+        {/* Main Content */}
+        <div className="flex-1 overflow-y-auto">
+          {/* Header */}
+          <header className="card sticky top-0 z-40 border-b border-[var(--border)]">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h1 className="text-2xl font-bold gradient-text tracking-tight">
+                    {activeTab === "dashboard" && "Trading Dashboard"}
+                    {activeTab === "marketIntelligence" && "Market Intelligence"}
+                    {activeTab === "portfolio" && "Portfolio"}
+                    {activeTab === "riskManagement" && "Risk Management"}
+                    {activeTab === "technicalAnalysis" && "Technical Analysis"}
+                    {activeTab === "whaleAlerts" && "Whale Alerts"}
+                    {activeTab === "fearGreed" && "Fear & Greed Index"}
+                    {activeTab === "settings" && "Settings"}
+                    {activeTab === "watchlists" && "Watchlists"}
+                  </h1>
+                  <p className="text-[var(--text-muted)] text-sm">
+                    {activeTab === "dashboard" && "Real-time market tracking & analysis"}
+                    {activeTab === "marketIntelligence" && "Economic events, sentiment analysis, and market alerts"}
+                    {activeTab === "portfolio" && "Manage your connected accounts and holdings"}
+                    {activeTab === "riskManagement" && "Portfolio analytics and risk metrics"}
+                    {activeTab === "technicalAnalysis" && "Advanced technical analysis tools"}
+                    {activeTab === "whaleAlerts" && "Track large cryptocurrency movements"}
+                    {activeTab === "fearGreed" && "Market sentiment and fear & greed index"}
+                    {activeTab === "settings" && "Configure your trading preferences"}
+                    {activeTab === "watchlists" && "Manage your symbol watchlists"}
+                  </p>
+                </div>
                 
-                {showSettingsMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-72 card rounded-xl p-4 border border-[var(--border)] z-50">
-                    <h3 className="text-[var(--text-primary)] font-semibold mb-3 flex items-center gap-2">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                <div className="flex items-center gap-4">
+                  {/* Theme Toggle */}
+                  <ThemeToggle />
+                  
+                  {/* Settings Menu */}
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowSettingsMenu(!showSettingsMenu)}
+                      className="p-2 card rounded-lg hover:bg-[var(--surface-hover)] transition-all"
+                    >
+                      <svg className="w-5 h-5 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
-                      Alert Settings
-                    </h3>
-                    <p className="text-[var(--text-muted)] text-xs mb-4">Configure which alerts trigger in-app notifications</p>
-                    
-                    <div className="space-y-3">
-                      <label className="flex items-center justify-between cursor-pointer">
-                        <span className="text-[var(--text-primary)] text-sm">Price Alerts</span>
-                        <button
-                          onClick={() => toggleAlertSetting("priceAlerts")}
-                          className={`w-10 h-5 rounded-full transition-all relative ${
-                            alertSettings.priceAlerts ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
-                          }`}
-                        >
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
-                            alertSettings.priceAlerts ? "left-5" : "left-0.5"
-                          }`} />
-                        </button>
-                      </label>
+                    </button>
+
+                    {showSettingsMenu && (
+                      <div className="absolute right-0 top-full mt-2 w-72 card rounded-xl p-4 border border-[var(--border)] z-50">
+                        <h3 className="text-[var(--text-primary)] font-semibold mb-3 flex items-center gap-2">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                          </svg>
+                          Alert Settings
+                        </h3>
+                        <p className="text-[var(--text-muted)] text-xs mb-4">Configure which alerts trigger in-app notifications</p>
+                        
+                        <div className="space-y-3">
+                          <label className="flex items-center justify-between cursor-pointer">
+                            <span className="text-[var(--text-primary)] text-sm">Price Alerts</span>
+                            <button
+                              onClick={() => toggleAlertSetting("priceAlerts")}
+                              className={`w-10 h-5 rounded-full transition-all relative ${
+                                alertSettings.priceAlerts ? "bg-[var(--accent-blue)]" : "bg-[var(--border)]"
+                              }`}
+                            >
+                              <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${
+                                alertSettings.priceAlerts ? "left-5" : "left-0.5"
+                              }`} />
+                            </button>
+                          </label>
                       <label className="flex items-center justify-between cursor-pointer">
                         <span className="text-[var(--text-primary)] text-sm">Volatility Alerts</span>
                         <button
@@ -2959,25 +3046,25 @@ export default function CryptoDashboard() {
                 )}
               </div>
               
-              <div className="text-right px-4 py-2 card rounded-lg">
-                <p className="text-[var(--text-muted)] text-xs uppercase tracking-wider">Selected Symbol</p>
-                <p className="text-[var(--text-primary)] text-sm font-mono-nums font-medium">
-                  {selectedSymbol}
-                </p>
-              </div>
-              <div className="text-right px-4 py-2 card rounded-lg">
-                <p className="text-[var(--text-muted)] text-xs uppercase tracking-wider">Last Updated</p>
-                <p className="text-[var(--text-primary)] text-sm font-mono-nums font-medium">
-                  {currentTime.toLocaleTimeString()}
-                </p>
+                  <div className="text-right px-4 py-2 card rounded-lg">
+                    <p className="text-[var(--text-muted)] text-xs uppercase tracking-wider">Selected Symbol</p>
+                    <p className="text-[var(--text-primary)] text-sm font-mono-nums font-medium">
+                      {selectedSymbol}
+                    </p>
+                  </div>
+                  <div className="text-right px-4 py-2 card rounded-lg">
+                    <p className="text-[var(--text-muted)] text-xs uppercase tracking-wider">Last Updated</p>
+                    <p className="text-[var(--text-primary)] text-sm font-mono-nums font-medium">
+                      {currentTime.toLocaleTimeString()}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </header>
+          </header>
 
-      {/* Main Content */}
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {/* Main Content */}
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {activeTab === "dashboard" ? (
           <>
             {/* Price Info */}
@@ -3156,20 +3243,22 @@ export default function CryptoDashboard() {
         )}
       </div>
 
-      {/* Footer */}
-      <footer className="glass-card border-t border-[#2a2a3a] mt-12">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-[#6b7280] text-sm">
-              Data provided for demonstration purposes. Not financial advice.
-            </p>
-            <div className="flex items-center gap-2 text-[#4b5563] text-sm">
-              <span className="w-2 h-2 bg-[#10b981] rounded-full live-pulse" />
-              Live
+          {/* Footer */}
+          <footer className="glass-card border-t border-[#2a2a3a] mt-12">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+              <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p className="text-[#6b7280] text-sm">
+                  Data provided for demonstration purposes. Not financial advice.
+                </p>
+                <div className="flex items-center gap-2 text-[#4b5563] text-sm">
+                  <span className="w-2 h-2 bg-[#10b981] rounded-full live-pulse" />
+                  Live
+                </div>
+              </div>
             </div>
-          </div>
+          </footer>
         </div>
-      </footer>
-    </main>
+      </div>
+    </div>
   );
 }
