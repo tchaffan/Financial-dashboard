@@ -40,11 +40,6 @@ export default function SentimentTrendVisualization({ className = '' }: Sentimen
     ];
     return mockData;
   }, [timeRange]);
-      });
-    }
-    
-    return data;
-  }, [timeRange]);
 
   const currentSentiment = sentimentData[sentimentData.length - 1];
   const previousSentiment = sentimentData[sentimentData.length - 2];

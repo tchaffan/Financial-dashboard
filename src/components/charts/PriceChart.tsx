@@ -33,7 +33,7 @@ export default function PriceChart({
   onIntervalChange,
 }: PriceChartProps) {
   const containerId = `tradingview-chart-${symbol.replace(/[^a-zA-Z0-9]/g, "")}`;
-  const { containerRef, isLoaded, error, methods, updateSymbol, updateInterval } = useTradingView({
+  const { containerRef, isLoaded, error, getWidgetMethods, updateSymbol, updateInterval } = useTradingView({
     symbol,
     interval,
     theme,
@@ -48,19 +48,21 @@ export default function PriceChart({
 
   // Handle symbol change from external source
   useEffect(() => {
+    const methods = getWidgetMethods();
     if (methods && methods.symbol() !== symbol) {
       updateSymbol(symbol);
       onSymbolChange?.(symbol);
     }
-  }, [symbol, methods, updateSymbol, onSymbolChange]);
+  }, [symbol, getWidgetMethods, updateSymbol, onSymbolChange]);
 
   // Handle interval change from external source
   useEffect(() => {
+    const methods = getWidgetMethods();
     if (methods && methods.interval() !== interval) {
       updateInterval(interval);
       onIntervalChange?.(interval);
     }
-  }, [interval, methods, updateInterval, onIntervalChange]);
+  }, [interval, getWidgetMethods, updateInterval, onIntervalChange]);
 
   if (error) {
     return (
