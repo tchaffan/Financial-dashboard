@@ -40,7 +40,10 @@ export default function ConnectionStatusIndicator({
 }: ConnectionStatusIndicatorProps) {
   const connectionStatus = useStore((state) => state.connectionStatus);
   const lastUpdate = useStore((state) => state.lastUpdate);
-  const [currentTime, setCurrentTime] = useState<number>(Date.now());
+  const [currentTime, setCurrentTime] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0;
+    return Date.now();
+  });
 
   useEffect(() => {
     const interval = setInterval(() => {

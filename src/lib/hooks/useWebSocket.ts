@@ -42,8 +42,8 @@ export function useWebSocket({
   const [error, setError] = useState<string | null>(null);
   const setConnectionStatus = useStore((state) => state.setConnectionStatus);
 
-  // Connect function implementation
-  const connectImpl = () => {
+  // Connect function - must be declared before use in reconnect logic
+  const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       return;
     }
@@ -101,10 +101,6 @@ export function useWebSocket({
       setIsConnecting(false);
       setConnectionStatus('error');
     }
-  };
-
-  const connect = useCallback(() => {
-    connectImpl();
   }, [url, reconnectInterval, maxReconnectAttempts, onMessage, onError, onOpen, onClose, setConnectionStatus]);
 
   const disconnect = useCallback(() => {

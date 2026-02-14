@@ -4,6 +4,9 @@ import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 
+// Generate a default secret if not provided
+const authSecret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "development-secret-change-in-production";
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Google({
@@ -11,6 +14,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     }),
   ],
+  secret: authSecret,
   callbacks: {
     async signIn({ user, account, profile }) {
       if (!user.email) return false;

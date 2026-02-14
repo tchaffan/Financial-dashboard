@@ -47,16 +47,18 @@ export default function MarketDepthVisualization({
   const bidDepth = useMemo(() => {
     let cumulative = 0;
     return bids.slice(0, maxLevels).map((bid) => {
+      const result = { ...bid, cumulative };
       cumulative += bid.size;
-      return { ...bid, cumulative };
+      return result;
     });
   }, [bids, maxLevels]);
 
   const askDepth = useMemo(() => {
     let cumulative = 0;
     return asks.slice(0, maxLevels).map((ask) => {
+      const result = { ...ask, cumulative };
       cumulative += ask.size;
-      return { ...ask, cumulative };
+      return result;
     });
   }, [asks, maxLevels]);
 
